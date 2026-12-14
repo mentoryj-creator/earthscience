@@ -1,8 +1,13 @@
 {
- "checkedAt": "2026-12-07 11:19",
- "commit": "1fc1545",
+ "checkedAt": "2026-12-14 18:24",
+ "commit": "d407fd0",
  "total": 242,
- "errors": [],
+ "errors": [
+  {
+   "id": "ess3-16",
+   "msg": "스크립트 오류: Cannot read properties of undefined (reading 'split')"
+  }
+ ],
  "warnings": [
   {
    "id": "hr-diagram",
