@@ -1539,6 +1539,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-12-15"
     },
     {
+      "id": "es-ts-diagram-inquiry",
+      "title": "[탐구] T-S도 탐험",
+      "desc": "예측하고 실험하며 해수의 밀도 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-ts-diagram-inquiry.html",
+      "topic": "fluid",
+      "sub": "해수의 성질과 순환",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-mixed-layer-wind",
       "title": "바람과 혼합층의 두께",
       "desc": "바람의 세기와 위도를 바꾸며 연직 수온 분포를 관찰해 봐요.",
