@@ -2988,6 +2988,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "eclipse-conditions-inquiry",
+      "title": "[탐구] 일식과 월식의 조건",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/eclipse-conditions-inquiry.html",
+      "topic": "astro",
+      "sub": "지구와 달",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "retrograde-motion",
       "title": "행성의 겉보기 운동",
       "desc": "위는 지구 시점(별자리 배경), 아래는 우주 시점이에요. 위치를 기록하며 역행을 찾아봐요.",
@@ -3007,6 +3028,48 @@ window.SITE = /*DATA-START*/{
       "inquiry": "화성이 역행할 때 지구와 화성의 거리는 가까울까, 멀까?\n외행성 중 역행 기간이 가장 긴 행성과 짧은 행성을 비교해 보자.",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "inner-planet-phase-inquiry",
+      "title": "[탐구] 내행성의 위상과 최대 이각",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/inner-planet-phase-inquiry.html",
+      "topic": "astro",
+      "sub": "태양계와 행성의 운동",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
+      "id": "outer-planet-motion-inquiry",
+      "title": "[탐구] 외행성의 겉보기 운동(순행·역행·유)",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/outer-planet-motion-inquiry.html",
+      "topic": "astro",
+      "sub": "태양계와 행성의 운동",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "star-builder",
@@ -3051,6 +3114,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "spectral-type-inquiry",
+      "title": "[탐구] 표면 온도와 흡수 스펙트럼(분광형)",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/spectral-type-inquiry.html",
+      "topic": "astro",
+      "sub": "별",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "antares-size",
       "title": "초거성 안타레스의 크기",
       "desc": "태양(R ≈ 70만 km) · 아르크투루스(R ≈ 2천만 km) · 안타레스(R ≈ 4억 7천만 km)",
@@ -3091,6 +3175,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "표면 온도가 2배가 되면 최대 복사 파장과 단위 면적당 에너지는 어떻게 변할까?\n붉은 별과 파란 별 중 표면 온도가 높은 별은?",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "blackbody-lab-inquiry",
+      "title": "[탐구] 흑체 복사와 별의 색",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/blackbody-lab-inquiry.html",
+      "topic": "astro",
+      "sub": "별",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "hr-plot-30",
@@ -3135,6 +3240,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "hr-diagram-radius-inquiry",
+      "title": "[탐구] H-R도 작성과 별의 반지름 추론",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/hr-diagram-radius-inquiry.html",
+      "topic": "astro",
+      "sub": "별",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-hr-diagram",
       "title": "H-R도와 별의 진화",
       "desc": "1 M☉인 별과 10 M☉인 별의 진화 경로와 걸리는 시간을 비교해 봐요.",
@@ -3156,6 +3282,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "stellar-evolution-mass-inquiry",
+      "title": "[탐구] 질량에 따른 별의 진화",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/stellar-evolution-mass-inquiry.html",
+      "topic": "astro",
+      "sub": "별",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "pp-vs-cno",
       "title": "p-p 연쇄 반응과 CNO 순환",
       "desc": "중심부 온도가 약 1800만 K보다 높으면 CNO 순환 반응이 우세해요. 두 반응을 직접 일으켜 봐요.",
@@ -3175,6 +3322,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "질량이 태양보다 훨씬 큰 별에서 CNO 순환 반응이 우세한 까닭은?\nCNO 순환 반응에서 탄소·질소·산소는 어떤 역할을 할까?",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "pp-vs-cno-inquiry",
+      "title": "[탐구] p-p 연쇄 반응과 CNO 순환",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/pp-vs-cno-inquiry.html",
+      "topic": "astro",
+      "sub": "별",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "stellar-remnants",
@@ -3217,6 +3385,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "질량이 큰 별의 중심부에서 대류가 일어나는 까닭은?\n태양의 에너지는 내부에서 표면까지 어떤 방법으로 전달될까?",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "stellar-interior-inquiry",
+      "title": "[탐구] 주계열성의 내부 구조",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/stellar-interior-inquiry.html",
+      "topic": "astro",
+      "sub": "별",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "main-sequence-lifetime",
@@ -3429,6 +3618,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "expansion-history-age-inquiry",
+      "title": "[탐구] 우주의 팽창 역사와 나이",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/expansion-history-age-inquiry.html",
+      "topic": "astro",
+      "sub": "은하와 우주",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "cmb-cooling",
       "title": "우주 배경 복사의 냉각",
       "desc": "우주가 팽창하면 빛의 파장도 같은 비율로 늘어나요. 흑체 복사의 최대 복사 파장을 따라가 봐요.",
@@ -3448,6 +3658,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "우주가 약 1100배 팽창하는 동안 최대 복사 파장은 어떻게 변했을까?\n우주 배경 복사가 모든 방향에서 거의 같게 관측되는 것은 무엇을 뜻할까?",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "cmb-cooling-inquiry",
+      "title": "[탐구] 우주 배경 복사의 냉각",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/cmb-cooling-inquiry.html",
+      "topic": "astro",
+      "sub": "은하와 우주",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "age-of-universe",
@@ -3534,6 +3765,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "expanding-universe-model-inquiry",
+      "title": "[탐구] 팽창하는 우주 모형",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/expanding-universe-model-inquiry.html",
+      "topic": "astro",
+      "sub": "은하와 우주",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "hubble-law-graph",
       "title": "허블-르메트르 법칙 그래프",
       "desc": "스펙트럼에서 Hα 선을 재어 후퇴 속도를 구하고, 기울기 H를 맞춰 봐요.",
@@ -3553,6 +3805,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "그래프에서 얻은 직선의 기울기는 무엇을 뜻할까?\n거리가 2배인 은하의 후퇴 속도는 몇 배일까?",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "redshift-hubble-constant-inquiry",
+      "title": "[탐구] 적색 편이로 허블 상수 구하기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/astro/redshift-hubble-constant-inquiry.html",
+      "topic": "astro",
+      "sub": "은하와 우주",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u3"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "ess1-01",
