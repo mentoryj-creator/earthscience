@@ -131,6 +131,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 
   #oT2 { font-size: 23px; }
   .sim-val { min-width: 150px; }
+  .sim-box.blue .sim-btn { font-size: 21px; padding: 6px 12px; }
   #realBox .sim-btn { font-size: 20px; padding: 6px 11px; }
 
 </style>
@@ -164,7 +165,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
   <div class="ppt-title"><span class="sim-tag">시뮬레이션</span>태풍 속을 가로질러 가 보기</div>
   <div class="ppt-subtitle">탐사선을 움직여 중심으로부터 거리에 따른 <span class="or">기압과 풍속</span>을 확인해 봐요.</div>
   <div class="sim-wrap">
-    <div class="sim-stage light"><canvas id="cT2" width="1060" height="610" role="img" aria-label="태풍의 연직 단면과 거리에 따른 기압·풍속 그래프"></canvas><div class="sim-hint" style="left:auto;right:20px">그림을 끌어 탐사선을 움직여요</div></div>
+    <div class="sim-stage light"><canvas id="cT2" width="1060" height="610" role="img" aria-label="태풍의 연직 단면과 거리에 따른 기압·풍속 그래프"></canvas><div class="sim-hint" style="left:auto;right:20px;top:auto;bottom:12px">그림을 끌어 탐사선을 움직여요</div></div>
     <div class="sim-panel">
       <div class="sim-tabs">
         <button class="sim-tab on" data-tab="predict">① 예측</button>
@@ -174,7 +175,9 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
       <div class="sim-tabpage" data-page="predict"><div class="sim-box" id="predictBox"></div></div>
       <div class="sim-tabpage" data-page="lab">
         <div class="sim-box blue">
-          <h4>탐사선 위치 (중심으로부터)</h4>
+          <h4>탐사 경로 (눈에서 얼마나 떨어져 지나갈까?)</h4>
+          <div class="sim-btns"><button class="sim-btn on" data-b="0" type="button">눈을 통과</button><button class="sim-btn" data-b="40" type="button">눈벽 스침 (40 km)</button><button class="sim-btn" data-b="100" type="button">100 km 옆</button><button class="sim-btn" data-b="200" type="button">200 km 옆</button></div>
+          <h4 style="margin-top:10px">탐사선 위치 (경로를 따라 서 → 동)</h4>
           <div class="sim-row"><input type="range" class="sim-range" id="rT2" min="-300" max="300" step="1" value="-250" aria-label="탐사선 위치"><span class="sim-val" id="vT2"></span></div>
         </div>
         <div class="sim-box key" id="oT2"></div>
@@ -366,46 +369,90 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 </script>
 <script>
 (function(){
-  const c=document.getElementById('cT2'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;let x=-250,Pc=960,Vm=40,tyName='보통 태풍',minL=false,maxR=false;const realSeen=new Set();
+  const c=document.getElementById('cT2'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;let x=-250,b=0,Pc=960,Vm=40,tyName='보통 태풍',minL=false,maxR=false,farMid=false;const realSeen=new Set();
   const rS=document.getElementById('rT2');
   const Rm=45,P=r=>{r=Math.abs(r);return Math.exp(-Rm/Math.max(r,1));};
   const V=r=>{r=Math.abs(r);if(r<Rm)return Math.pow(r/Rm,1.2);return Math.pow(Rm/r,0.6);};
   const hPa=r=>Pc+(1010-Pc)*P(r),ms=r=>Vm*V(r);
-  function out(){if(x<=-280)minL=true;if(x>=280)maxR=true;document.getElementById('vT2').textContent=Math.abs(x)+' km';rS.value=x;
-    const zone=Math.abs(x)<20?'태풍의 눈':Math.abs(x)<80?'눈 벽':Math.abs(x)<220?'나선형 구름 띠':'태풍 가장자리';
-    document.getElementById('oT2').innerHTML='<h4>'+tyName+' · '+zone+'</h4><div>기압 <span class="sim-big" style="font-size:32px;color:#dc2626">'+hPa(x).toFixed(0)+'</span> hPa · 풍속 <span class="sim-big" style="font-size:32px;color:#2563eb">'+ms(x).toFixed(0)+'</span> m/s</div><div>날씨: '+(Math.abs(x)<20?'하강 기류, 대체로 맑음':Math.abs(x)<80?'강한 상승 기류, 적란운, 많은 비':Math.abs(x)<220?'구름 띠에 강한 비, 띠 사이는 약한 비':'비교적 약한 비')+'</div>';}
+  const rr=v=>Math.hypot(v,b);   // 경로 위 위치 v에서 태풍 중심까지의 거리
+  function out(){const r=rr(x);if(x<=-280)minL=true;if(x>=280)maxR=true;if(b>=100&&Math.abs(x)<=10)farMid=true;
+    document.getElementById('vT2').textContent=(x<0?'서 ':x>0?'동 ':'')+Math.abs(x)+' km';rS.value=x;
+    document.querySelectorAll('[data-b]').forEach(q=>q.classList.toggle('on',+q.dataset.b===b));
+    const zone=r<18?'태풍의 눈':r<80?'눈 벽':r<220?'나선형 구름 띠':'태풍 가장자리';
+    const minP=hPa(b);
+    document.getElementById('oT2').innerHTML='<h4>'+tyName+' · '+zone+' <span style="font-size:20px;color:#64748b">(중심까지 '+r.toFixed(0)+' km)</span></h4><div>기압 <span class="sim-big" style="font-size:32px;color:#dc2626">'+hPa(r).toFixed(0)+'</span> hPa · 풍속 <span class="sim-big" style="font-size:32px;color:#2563eb">'+ms(r).toFixed(0)+'</span> m/s</div><div>날씨: '+(r<18?'하강 기류, 대체로 맑음':r<80?'강한 상승 기류, 적란운, 많은 비':r<220?'구름 띠에 강한 비, 띠 사이는 약한 비':'비교적 약한 비')+'</div>'+
+      '<div class="sim-note" style="margin-top:4px">이 경로의 최저 기압 <b>'+minP.toFixed(0)+' hPa</b>'+(b>0?' (중심 기압 '+Pc+' hPa보다 높아요)':' = 중심 기압')+' · 최대 풍속 <b>'+ms(Math.max(b,Rm)).toFixed(0)+' m/s</b>'+(b>Rm?' (눈벽을 지나지 않아 약해요)':'')+'</div>';}
   rS.oninput=e=>{x=+e.target.value;out();};
-  const cx=530,sx=v=>cx+v*1.6;
-  let drag=false;const mv=e=>{const p=S.pt(e);x=Math.round(Math.max(-300,Math.min(300,(p.x-cx)/1.6)));out();};
+  document.querySelectorAll('[data-b]').forEach(q=>q.onclick=()=>{b=+q.dataset.b;out();});
+  // 화면 배치: 왼쪽 = 위에서 본 태풍(위성 영상처럼) · 오른쪽 위 = 경로를 따라 자른 단면 · 오른쪽 아래 = 기압·풍속 그래프
+  const TVx=215,TVy=300,KS=0.6,SCX=748,sx=v=>SCX+v*0.95,SSEA=280,STOP=40,G0=330,G1=555;
+  let drag=false;const mv=e=>{const p=S.pt(e);x=Math.round(Math.max(-300,Math.min(300,p.x<430?(p.x-TVx)/KS:(p.x-SCX)/0.95)));out();};
   c.addEventListener('pointerdown',e=>{drag=true;c.setPointerCapture&&c.setPointerCapture(e.pointerId);mv(e);});c.addEventListener('pointermove',e=>{if(drag)mv(e);});c.addEventListener('pointerup',()=>drag=false);
+  // 위에서 본 구름 영상: 눈 · 눈벽 · 중심 구름(CDO) · 바깥으로 갈수록 시계 방향으로 감기는 나선 띠 (북반구)
+  const hs=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
+  const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hs(i,j),bb=hs(i+1,j),cc=hs(i,j+1),d=hs(i+1,j+1);return a+(bb-a)*u+(cc-a)*v+(a-bb-cc+d)*u*v;};
+  const sm=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t);};
+  const CR=200,off=document.createElement('canvas');off.width=off.height=CR*4;{const o=off.getContext('2d'),im=o.createImageData(CR*4,CR*4),D=im.data,N=CR*4;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=(i-N/2)/2/KS,dy=(j-N/2)/2/KS,r=Math.hypot(dx,dy),th=Math.atan2(dy,dx);
+      const n=0.6*vn(i/22,j/22)+0.4*vn(i/7+40,j/7);
+      const wall=Math.exp(-(((r-Rm)/17)**2)),cdo=0.85*sm(175,70,r),band=Math.pow(0.5+0.5*Math.cos(2*(th-1.1*Math.log(Math.max(r,20)/30))),3)*sm(330,140,r)*sm(70,150,r);
+      let v=Math.max(wall,cdo,band*0.95)*(0.75+0.45*n);if(r<15)v=0.12*n;else if(r<24)v*=sm(15,24,r);
+      const q=(j*N+i)*4,al=SIM.clamp(v,0,1);D[q]=D[q+1]=D[q+2]=Math.round(225+30*al);D[q+3]=Math.round(255*al);}
+    o.putImageData(im,0,0);}
+  // 단면에서 구름의 밑면·윗면 (0~1, 높이 비율)
+  function col(r){const wall=0.97*Math.exp(-(((r-Rm)/16)**2)),bands=Math.max(0.62*Math.exp(-(((r-130)/16)**2)),0.48*Math.exp(-(((r-205)/15)**2))),shield=0.88*sm(270,170,r),conv=Math.max(wall,bands);
+    if(r<16)return null;if(conv>0.3)return [0.04,Math.max(conv,shield*0.9)];if(shield>0.4)return [0.58,shield];return null;}
   const REAL=[{n:'보통 태풍',pc:960,v:40,t:'중심 기압 약 960 hPa, 최대 풍속 약 40 m/s의 \'강\' 태풍 예시예요.'},{n:'힌남노 (2022)',pc:920,v:55,t:'2022년 9월 우리나라에 큰 피해를 준 태풍이에요. 가장 강할 때 중심 기압 <b>920 hPa</b>, 최대 풍속 <b>약 55 m/s</b>였어요.'}];
   document.querySelectorAll('[data-real]').forEach(b=>b.onclick=()=>{const k=+b.dataset.real,d=REAL[k];realSeen.add(k);Pc=d.pc;Vm=d.v;tyName=d.n;out();
     document.querySelectorAll('[data-real]').forEach(q=>q.classList.toggle('on',q===b));document.getElementById('realOut').innerHTML='<b>'+d.n+'</b> · '+d.t;});
   out();
+  const arrow=(x0,y0,x1,y1,col,w)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const a=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-12*Math.cos(a-0.4),y1-12*Math.sin(a-0.4));g.lineTo(x1-12*Math.cos(a+0.4),y1-12*Math.sin(a+0.4));g.fill();};
   SIM.loop('slideMain',(tm)=>{
-    S.begin();g.clearRect(0,0,W,H);
-    const sea=300;
-    const gr=g.createLinearGradient(0,0,0,sea);gr.addColorStop(0,'#bfdbfe');gr.addColorStop(1,'#e0f2fe');g.fillStyle=gr;g.fillRect(0,0,W,sea);g.fillStyle='#0284c7';g.fillRect(0,sea,W,14);
-    const tower=(xc,w,h,a)=>{g.fillStyle='rgba(148,163,184,'+a+')';g.beginPath();g.moveTo(xc-w,sea);g.lineTo(xc-w*0.8,sea-h);g.quadraticCurveTo(xc,sea-h-26,xc+w*0.8,sea-h);g.lineTo(xc+w,sea);g.fill();};
-    [[-200,22,120],[-140,26,150],[140,26,150],[200,22,120],[-260,18,80],[260,18,80]].forEach(([d,w,h])=>tower(sx(d),w*1.6,h,0.75));
-    tower(sx(-55),48,240,0.95);tower(sx(55),48,240,0.95);
-    g.fillStyle='rgba(203,213,225,.9)';g.beginPath();g.ellipse(cx,46,480,26,0,0,7);g.fill();
-    const arrow=(x0,y0,x1,y1,col)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const a=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-12*Math.cos(a-0.4),y1-12*Math.sin(a-0.4));g.lineTo(x1-12*Math.cos(a+0.4),y1-12*Math.sin(a+0.4));g.fill();};
-    const ph=(tm/1200)%1;
-    [-55,55].forEach(d=>arrow(sx(d),sea-20-ph*40,sx(d),sea-180-ph*40,'#dc2626'));
-    arrow(cx,80+ph*40,cx,220+ph*40,'#2563eb');
-    arrow(sx(-300),sea-12,sx(-90),sea-12,'#ea580c');arrow(sx(300),sea-12,sx(90),sea-12,'#ea580c');
-    arrow(sx(-60),70,sx(-280),62,'#64748b');arrow(sx(60),70,sx(280),62,'#64748b');
-    g.fillStyle='#1e3a8a';g.font=SIM.font(20);g.textAlign='center';g.fillText('눈',cx,sea-30);g.fillText('눈 벽',sx(-55),sea-260);g.fillText('눈 벽',sx(55),sea-260);
-    const px=sx(x);g.fillStyle='#facc15';g.strokeStyle='#1e293b';g.lineWidth=2;g.beginPath();g.moveTo(px-18,sea-60);g.lineTo(px+18,sea-60);g.lineTo(px,sea-80);g.closePath();g.fill();g.stroke();
-    g.setLineDash([6,6]);g.strokeStyle='#1e293b';g.beginPath();g.moveTo(px,sea-60);g.lineTo(px,H-30);g.stroke();g.setLineDash([]);
-    const G0=340,G1=570;g.fillStyle='#fff';g.fillRect(sx(-300),G0,sx(300)-sx(-300),G1-G0);g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(sx(-300),G0,sx(300)-sx(-300),G1-G0);
+    S.begin();g.clearRect(0,0,W,H);const r0=rr(x);
+    // ===== 왼쪽: 위에서 본 모습 =====
+    const og=g.createRadialGradient(TVx,TVy,20,TVx,TVy,300);og.addColorStop(0,'#0c4a6e');og.addColorStop(1,'#082f49');g.fillStyle=og;g.fillRect(0,0,430,H);
+    g.save();g.beginPath();g.rect(0,0,430,H);g.clip();g.translate(TVx,TVy);g.rotate(-tm/9000);g.drawImage(off,-CR,-CR,CR*2,CR*2);g.restore();   // 북반구: 시계 반대 방향 회전
+    const py=TVy+b*KS;
+    g.strokeStyle='#facc15';g.lineWidth=3;g.setLineDash([10,7]);g.beginPath();g.moveTo(TVx-300*KS,py);g.lineTo(TVx+300*KS,py);g.stroke();g.setLineDash([]);
+    g.fillStyle='#facc15';g.font=SIM.font(18);g.textAlign='center';g.fillText('서',TVx-300*KS-14,py+6);g.fillText('동',TVx+300*KS+14,py+6);
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.5;g.setLineDash([4,5]);[100,200].forEach(R=>{g.beginPath();g.arc(TVx,TVy,R*KS,0,7);g.stroke();});g.setLineDash([]);
+    g.fillStyle='rgba(255,255,255,.7)';g.font=SIM.font(13,false);g.fillText('100 km',TVx+100*KS*0.7,TVy-100*KS*0.7-4);g.fillText('200 km',TVx+200*KS*0.7,TVy-200*KS*0.7-4);
+    {const qx=TVx+x*KS,a=Math.atan2(b,x),v=ms(r0),L=10+v*0.9,ux=Math.sin(a)*0.94-Math.cos(a)*0.34,uy=-Math.cos(a)*0.94-Math.sin(a)*0.34;   // 탐사선 위치의 바람 (시계 반대 방향 + 안쪽으로)
+      if(r0>3)arrow(qx,py,qx+ux*L,py+uy*L,'#38bdf8',4);
+      g.fillStyle='#facc15';g.strokeStyle='#0f172a';g.lineWidth=2;g.beginPath();g.arc(qx,py,9,0,7);g.fill();g.stroke();}
+    g.fillStyle='#fff';g.font=SIM.font(20);g.textAlign='left';g.fillText('위에서 본 모습',12,28);g.font=SIM.font(15,false);g.fillStyle='#cbd5e1';g.fillText('노란 점선 = 탐사 경로 · 하늘색 화살표 = 바람',12,50);
+    // ===== 오른쪽 위: 경로를 따라 자른 단면 =====
+    const X0=sx(-300)-8,X1=sx(300)+8,Hs=SSEA-STOP;
+    const sky=g.createLinearGradient(0,STOP-20,0,SSEA);sky.addColorStop(0,'#1e3a8a');sky.addColorStop(1,'#93c5fd');g.fillStyle=sky;g.fillRect(X0,STOP-24,X1-X0,SSEA-STOP+24);
+    const sea=g.createLinearGradient(0,SSEA,0,SSEA+20);sea.addColorStop(0,'#0369a1');sea.addColorStop(1,'#075985');g.fillStyle=sea;g.fillRect(X0,SSEA,X1-X0,18);
+    g.save();g.beginPath();g.rect(X0,STOP-24,X1-X0,SSEA-STOP+42);g.clip();
+    for(let v=-300;v<=300;v+=3){const cz=col(rr(v));if(!cz)continue;const X=sx(v),yb=SSEA-cz[0]*Hs,yt=SSEA-cz[1]*Hs,n=vn(v/9,3);
+      const gr=g.createLinearGradient(0,yt,0,yb);gr.addColorStop(0,'rgba(255,255,255,.97)');gr.addColorStop(1,cz[0]<0.1?'rgba(100,116,139,.95)':'rgba(203,213,225,.85)');g.fillStyle=gr;g.fillRect(X-1.6,yt+4,3.6,yb-yt-4);
+      g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(X,yt+6,4+5*n,0,7);g.fill();
+      if(cz[0]<0.1){g.fillStyle='rgba(191,219,254,.55)';const y=SSEA-((tm*0.25+v*7.3)%(cz[0]*Hs+30));g.fillRect(X,Math.min(SSEA-2,y),1.4,10);}}
+    // 공기의 흐름: 지상에서 중심으로 → 눈벽에서 상승 → 위에서 퍼져 나감, 눈에서는 하강
+    const ph=(tm/1300)%1;
+    if(b<Rm){const xe=Math.sqrt(Rm*Rm-b*b);[-1,1].forEach(s=>arrow(sx(s*xe),SSEA-25-ph*40,sx(s*xe),SSEA-140-ph*40,'#ef4444',4));if(b<Rm*0.5)arrow(sx(0),STOP+40+ph*30,sx(0),STOP+120+ph*30,'#60a5fa',4);}
+    arrow(sx(-290),SSEA-10,sx(-120),SSEA-10,'#fb923c',3);arrow(sx(290),SSEA-10,sx(120),SSEA-10,'#fb923c',3);
+    arrow(sx(-80),STOP+14,sx(-260),STOP+8,'#e2e8f0',3);arrow(sx(80),STOP+14,sx(260),STOP+8,'#e2e8f0',3);
+    // 탐사선
+    const px=sx(x);g.fillStyle='#facc15';g.strokeStyle='#0f172a';g.lineWidth=2;g.beginPath();g.moveTo(px-16,SSEA-46);g.lineTo(px+16,SSEA-46);g.lineTo(px,SSEA-64);g.closePath();g.fill();g.stroke();
+    g.restore();
+    g.fillStyle='#fff';g.font=SIM.font(18);g.textAlign='left';g.fillText('경로를 따라 자른 단면 (서 → 동)',X0+8,STOP-4);
+    if(b<Rm){g.font=SIM.font(16);g.textAlign='center';g.fillStyle='#fef08a';if(b<18)g.fillText('눈',sx(0),SSEA-20);}
+    else{g.font=SIM.font(16);g.textAlign='center';g.fillStyle='#fef08a';g.fillText('눈을 지나지 않아요',SCX,SSEA-20);}
+    // ===== 오른쪽 아래: 기압·풍속 그래프 =====
+    g.fillStyle='#fff';g.fillRect(X0,G0,X1-X0,G1-G0);g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(X0,G0,X1-X0,G1-G0);
     const yp=p=>G1-10-(p-910)/105*(G1-G0-30),yv=v=>G1-10-v/60*(G1-G0-30);
-    g.lineWidth=4;g.strokeStyle='#dc2626';g.beginPath();for(let r=-300;r<=300;r+=2){const X=sx(r),Yv=yp(hPa(r));r===-300?g.moveTo(X,Yv):g.lineTo(X,Yv);}g.stroke();
-    g.strokeStyle='#2563eb';g.beginPath();for(let r=-300;r<=300;r+=2){const X=sx(r),Yv=yv(ms(r));r===-300?g.moveTo(X,Yv):g.lineTo(X,Yv);}g.stroke();
-    g.font=SIM.font(20);g.textAlign='left';g.fillStyle='#dc2626';g.fillText('기압 (910~1015 hPa)',sx(-295),G0+24);g.fillStyle='#2563eb';g.fillText('풍속 (0~60 m/s)',sx(-295),G0+50);
-    g.fillStyle='#334155';g.font=SIM.font(16,false);g.textAlign='center';[-300,-100,0,100,300].forEach(v=>g.fillText(Math.abs(v),sx(v),G1+20));g.fillText('중심으로부터의 거리 (km)',cx,G1+38);
-    g.fillStyle='#dc2626';g.beginPath();g.arc(px,yp(hPa(x)),8,0,7);g.fill();g.fillStyle='#2563eb';g.beginPath();g.arc(px,yv(ms(x)),8,0,7);g.fill();
+    if(b>0){g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='rgba(220,38,38,.35)';g.beginPath();for(let v=-300;v<=300;v+=3){const Xg=sx(v);v===-300?g.moveTo(Xg,yp(hPa(v))):g.lineTo(Xg,yp(hPa(v)));}g.stroke();
+      g.strokeStyle='rgba(37,99,235,.35)';g.beginPath();for(let v=-300;v<=300;v+=3){const Xg=sx(v);v===-300?g.moveTo(Xg,yv(ms(v))):g.lineTo(Xg,yv(ms(v)));}g.stroke();g.setLineDash([]);}
+    g.lineWidth=4;g.strokeStyle='#dc2626';g.beginPath();for(let v=-300;v<=300;v+=2){const Xg=sx(v),Yg=yp(hPa(rr(v)));v===-300?g.moveTo(Xg,Yg):g.lineTo(Xg,Yg);}g.stroke();
+    g.strokeStyle='#2563eb';g.beginPath();for(let v=-300;v<=300;v+=2){const Xg=sx(v),Yg=yv(ms(rr(v)));v===-300?g.moveTo(Xg,Yg):g.lineTo(Xg,Yg);}g.stroke();
+    g.font=SIM.font(17);g.textAlign='left';g.fillStyle='#dc2626';g.fillText('기압 (910~1015 hPa)',X0+8,G0+22);g.fillStyle='#2563eb';g.fillText('풍속 (0~60 m/s)',X0+8,G0+44);
+    if(b>0){g.fillStyle='#64748b';g.font=SIM.font(15,false);g.textAlign='right';g.fillText('점선 = 눈을 지날 때',X1-8,G0+22);}
+    g.fillStyle='#334155';g.font=SIM.font(15,false);g.textAlign='center';[-300,-150,0,150,300].forEach(v=>g.fillText((v<0?'서 ':v>0?'동 ':'')+Math.abs(v),sx(v),G1+18));g.fillText('경로 위 위치 (km)',SCX,G1+36);
+    g.setLineDash([5,5]);g.strokeStyle='#0f172a';g.lineWidth=1.5;g.beginPath();g.moveTo(px,SSEA+18);g.lineTo(px,G1);g.stroke();g.setLineDash([]);
+    g.fillStyle='#dc2626';g.beginPath();g.arc(px,yp(hPa(r0)),7,0,7);g.fill();g.fillStyle='#2563eb';g.beginPath();g.arc(px,yv(ms(r0)),7,0,7);g.fill();
   });
 
   SIM.tabs();
@@ -413,11 +460,12 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     q:'탐사선이 <b>태풍의 눈</b>(중심)에 들어가면 바람은 어떨까요?',
     options:['태풍에서 바람이 가장 세다','바람이 약하고 하늘이 비교적 맑다','비바람이 가장 심하다'],answer:1,
     why:'태풍의 눈에서는 <b>약한 하강 기류</b>가 있어 바람이 약하고 비교적 맑아요. 기압은 눈에서 가장 낮지만, 바람은 눈을 둘러싼 <b>눈 벽</b>에서 가장 세요.',
-    setup:()=>{x=-250;out();},
-    reached:()=>Math.abs(x)<=15});
+    setup:()=>{x=-250;b=0;out();},
+    reached:()=>rr(x)<=15});
   SIM.missions({el:'#missionBox',items:[
-    {t:'풍속이 <b>가장 센 곳</b>(최대 풍속의 95 % 이상)에 탐사선을 세워 보세요.',hint:'눈 벽 근처!',test:()=>V(x)>=0.95},
-    {t:'기압이 <b>가장 낮은 곳</b>(중심 ±10 km)에 도착해 보세요.',test:()=>Math.abs(x)<=10},
+    {t:'풍속이 <b>가장 센 곳</b>(최대 풍속의 95 % 이상)에 탐사선을 세워 보세요.',hint:'눈 벽 근처!',test:()=>V(rr(x))>=0.95},
+    {t:'기압이 <b>가장 낮은 곳</b>(중심 ±10 km)에 도착해 보세요.',test:()=>rr(x)<=10},
+    {t:'눈에서 <b>100 km 이상 떨어진 경로</b>의 한가운데에 가서, 최저 기압과 풍속이 눈을 지날 때와 어떻게 다른지 비교해 보세요.',hint:'경로 버튼을 바꿔요',test:()=>farMid},
     {t:'탐사선을 태풍의 <b>한쪽 끝에서 반대쪽 끝까지</b> 가로질러 보세요.',test:()=>minL&&maxR},
     {t:'<b>보통 태풍과 힌남노</b>를 모두 불러와 중심 기압과 최대 풍속을 비교해 보세요.',hint:'② 실험 탭 아래쪽 버튼',test:()=>realSeen.size>=2},
   ]});

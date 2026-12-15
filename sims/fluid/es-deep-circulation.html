@@ -165,7 +165,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
   <div class="ppt-title"><span class="sim-tag">시뮬레이션</span>극에서 가라앉고, 적도에서 올라오는 심층 순환</div>
   <div class="ppt-subtitle">냉각·결빙과 <span class="or">빙하 융해수</span>를 조절하며 극 표층수의 밀도와 순환의 세기를 관찰해 봐요.</div>
   <div class="sim-wrap">
-    <div class="sim-stage"><canvas id="cI" width="1060" height="610" role="img" aria-label="극지방에서 침강하고 적도에서 용승하는 심층 순환 단면"></canvas></div>
+    <div class="sim-stage"><canvas id="cI" width="1060" height="760" role="img" aria-label="극지방에서 침강하고 적도에서 용승하는 심층 순환 단면"></canvas></div>
     <div class="sim-panel">
       <div class="sim-tabs">
         <button class="sim-tab on" data-tab="predict">① 예측</button>
@@ -368,15 +368,18 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 </script>
 <script>
 (function(){
-  const c=document.getElementById('cI'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;
+  const c=document.getElementById('cI'),W=1060,H=760,S=SIM.stage({canvas:c,W,H}),g=S.ctx;
   const rw=T=>999.842594+6.793952e-2*T-9.095290e-3*T*T+1.001685e-4*T**3-1.120083e-6*T**4+6.536332e-9*T**5;
   const RHO=(S,T)=>(rw(T)+S*(0.824493-4.0899e-3*T+7.6438e-5*T*T-8.2467e-7*T**3+5.3875e-9*T**4)+S**1.5*(-5.72466e-3+1.0227e-4*T-1.6546e-6*T*T)+4.8314e-4*S*S)/1000;
-  let cool=7,melt=0;const realSeen=new Set();const SL=60,SR=1000,ST=120,SB=560,REF=1.0274,NOW=0.744;
+  let cool=7,melt=0;const realSeen=new Set();const SL=60,SR=1000,ST=120,SB=560,REF=1.0274;
   const pT=()=>8-cool,pS=()=>34.3+cool*0.09-melt*0.08,pR=()=>RHO(pS(),pT());
-  const str=()=>Math.max(0,Math.min(1.2,(pR()-REF)/0.0008));
+  // 극 표층수가 기준보다 가벼워져도 순환이 0이 되지는 않음: 바람·혼합으로 아주 약한 순환(약 4 %)은 남음
+  const sOf=x=>Math.min(1.2,0.03+0.05*Math.log(1+Math.exp(x/0.05)));
+  const str=()=>sOf((pR()-REF)/0.0008),NOW=sOf((RHO(34.3+0.63,1)-REF)/0.0008);
   const pct=()=>Math.round(str()/NOW*100);
+  const heat=()=>1.25*str()/NOW;   // 고위도 열 수송(PW) ∝ 해수 흐름량 × 온도 차, 현재 약 1.25 PW
   function out(){document.getElementById('vI1').textContent=cool.toFixed(1);document.getElementById('vI2').textContent=melt.toFixed(1);document.getElementById('rI1').value=cool;document.getElementById('rI2').value=melt;
-    const s=str();document.getElementById('oI').innerHTML='<h4>극 표층수 '+pT().toFixed(1)+' ℃ · '+pS().toFixed(2)+' psu · 밀도 '+pR().toFixed(4)+'</h4><div>순환의 세기 (현재 = 100 %) <span class="sim-big">'+pct()+'</span> %</div><div>'+(s>0.6?'극 지역 해수가 <b>활발히 침강</b>하고 있어요.':s>0.25?'침강량이 <b class="or">줄어</b> 표층 해류도 느려졌어요.':'침강이 거의 <b class="or">멈췄어요!</b> 고위도로 가는 열 수송이 크게 줄어요.')+'</div>';}
+    const s=str();document.getElementById('oI').innerHTML='<h4>극 표층수 '+pT().toFixed(1)+' ℃ · '+pS().toFixed(2)+' psu · 밀도 '+pR().toFixed(4)+'</h4><div>순환의 세기 (현재 = 100 %) <span class="sim-big">'+pct()+'</span> %</div><div>'+(s>0.6?'극 지역 해수가 <b>활발히 침강</b>하고 있어요.':s>0.25?'침강량이 <b class="or">줄어</b> 표층 해류도 느려졌어요.':'극 표층수가 가벼워 <b class="or">거의 가라앉지 못해요.</b> 순환이 완전히 멈추지는 않지만 아주 느려져, 고위도로 가는 열 수송이 크게 줄어요.')+'</div>';}
   document.getElementById('rI1').oninput=e=>{cool=+e.target.value;out();};document.getElementById('rI2').oninput=e=>{melt=+e.target.value;out();};
   const REAL=[{n:'현재',c:7,m:0,t:'그린란드해·래브라도해에서 차갑고 짠 물이 가라앉아요. 관측된 세기는 약 <b>17 Sv</b>(초당 1700만 m³)예요.'},
     {n:'영거 드라이아스기 (약 1만 2900년 전)',c:7,m:9,t:'빙하기가 끝나 갈 때 북아메리카 빙하의 <b>융해수가 대량으로</b> 북대서양에 흘러들어 순환이 거의 멈추고, 유럽이 다시 추워졌다고 해석해요.'},
@@ -390,6 +393,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     if(s<3){const f=s-2;return [SL+60-o*30+(SR-SL-100+o*30)*f,SB-30-o*40];}
     const f=s-3;return [SR-40,SB-30-o*40-(SB-ST-90-o*80)*f];}
   const P=[],r=SIM.rng(4);for(let i=0;i<180;i++)P.push({s:r()*4,o:r()});
+  let hv=heat();
   SIM.loop('slideMain',(tm,dt)=>{
     const s=str();
     S.begin();g.fillStyle='#0f172a';g.fillRect(0,0,W,H);
@@ -399,7 +403,8 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     if(melt>0.5){g.fillStyle='rgba(186,230,253,'+(0.2+melt*0.06)+')';g.fillRect(SL,ST,60+melt*30,20+melt*6);g.fillStyle='#e0f2fe';g.font=SIM.font(18);g.textAlign='left';g.fillText('담수(빙하 융해수) → 염분 ↓',SL+8,ST+44+melt*6);}
     g.fillStyle='#facc15';g.beginPath();g.arc(SR-60,60,26,0,7);g.fill();g.fillStyle='#fde68a';g.font=SIM.font(20);g.textAlign='center';g.fillText('가열',SR-60,104);
     g.fillStyle='#bae6fd';g.fillText('냉각·결빙 ❄',SL+90,60);
-    P.forEach(p=>{p.s=(p.s+dt*0.12*s*(p.s>=3?0.5:1))%4;const [x,y]=path(p.s,p.o);const warm=p.s<1||p.s>3.6;g.fillStyle=warm?'#fca5a5':'#93c5fd';g.beginPath();g.arc(x,y,4,0,7);g.fill();});
+    const wob=6*Math.max(0,1-s*3);   // 순환이 약하면 앞으로 나아가지 못하고 제자리에서 맴돌듯 흔들림
+    P.forEach(p=>{p.s=(p.s+dt*0.12*s*(p.s>=3?0.5:1))%4;let [x,y]=path(p.s,p.o);x+=wob*Math.sin(tm*0.0013+p.o*40);y+=wob*Math.cos(tm*0.0011+p.o*57);const warm=p.s<1||p.s>3.6;g.fillStyle=warm?'#fca5a5':'#93c5fd';g.beginPath();g.arc(x,y,4,0,7);g.fill();});
     g.fillStyle='#fff';g.font=SIM.font(22);g.textAlign='center';g.fillText('← 표층수 (따뜻함)',(SL+SR)/2,ST+90);g.fillText('심층수의 이동 →',(SL+SR)/2,SB-80);
     g.fillText('침강 ↓',SL+150,(ST+SB)/2);g.fillText('용승 ↑',SR-130,(ST+SB)/2);
     g.fillStyle='#cbd5e1';g.font=SIM.font(20);g.fillText('극지방 (고위도)',SL+90,SB+28);g.fillText('적도 지방 (저위도)',SR-110,SB+28);
@@ -409,6 +414,20 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     g.fillStyle=pR()>REF?'#60a5fa':'#fca5a5';g.fillRect(bx,by+20,f(pR())-bx,14);
     g.strokeStyle='#facc15';g.lineWidth=3;g.beginPath();g.moveTo(f(REF),by+12);g.lineTo(f(REF),by+42);g.stroke();
     g.fillStyle='#e2e8f0';g.font=SIM.font(16);g.textAlign='left';g.fillText('극 표층수의 밀도',bx,by+12);g.textAlign='center';g.fillStyle='#fde68a';g.fillText('이보다 무거우면 침강',f(REF),by+60);
+    // 열 수송 게이지: 순환이 강할수록 따뜻한 표층수가 고위도로 나르는 에너지가 많아짐
+    hv+=(heat()-hv)*Math.min(1,dt*4);
+    const gx0=SL+24,gx1=SR-170,gy=666,gh=34,QM=2,qx=v=>gx0+Math.min(1,v/QM)*(gx1-gx0);
+    g.fillStyle='#1e293b';g.beginPath();g.roundRect(SL,616,SR-SL,130,16);g.fill();
+    g.textAlign='left';g.fillStyle='#fecaca';g.font=SIM.font(22);g.fillText('🔥 고위도로 가는 열 수송',gx0,648);const tw=g.measureText('🔥 고위도로 가는 열 수송').width;
+    g.fillStyle='#94a3b8';g.font=SIM.font(16,false);g.fillText('표층수가 적도 → 극지방으로 나르는 에너지 · 순환이 강할수록 커져요',gx0+tw+14,648);
+    g.fillStyle='#334155';g.beginPath();g.roundRect(gx0,gy,gx1-gx0,gh,10);g.fill();
+    const hg=g.createLinearGradient(gx0,0,gx1,0);hg.addColorStop(0,'#fdba74');hg.addColorStop(1,'#dc2626');
+    g.save();g.beginPath();g.roundRect(gx0,gy,gx1-gx0,gh,10);g.clip();g.fillStyle=hg;g.fillRect(gx0,gy,qx(hv)-gx0,gh);g.restore();
+    g.fillStyle='#cbd5e1';g.font=SIM.font(15,false);g.textAlign='center';for(let v=0;v<=QM;v+=0.5){g.fillRect(qx(v)-1,gy+gh,2,6);g.fillText(v.toFixed(1),qx(v),gy+gh+22);}
+    g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(qx(1.25),gy-4);g.lineTo(qx(1.25),gy+gh+4);g.stroke();g.setLineDash([]);
+    g.fillStyle='#fff';g.font=SIM.font(15);g.textAlign='left';g.fillText('현재',qx(1.25)+6,gy+23);g.textAlign='center';
+    g.textAlign='left';g.fillStyle='#fca5a5';g.font=SIM.font(30);g.fillText(hv.toFixed(2),gx1+16,gy+28);g.fillStyle='#cbd5e1';g.font=SIM.font(18);g.fillText('PW',gx1+90,gy+28);
+    g.fillStyle='#94a3b8';g.font=SIM.font(14,false);g.fillText('1 PW = 10¹⁵ W',gx1+16,gy+56);
   });
 
   SIM.tabs();
@@ -420,8 +439,8 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     reached:()=>melt>=7});
   SIM.missions({el:'#missionBox',items:[
     {t:'순환의 세기를 현재의 <b>140 % 이상</b>으로 강하게 만들어 보세요.',hint:'더 차갑고 짜게!',test:()=>pct()>=140},
-    {t:'냉각·결빙은 <b>7.0</b>으로 두고 빙하 융해수만 늘려 순환을 <b>10 % 이하</b>로 멈춰 보세요.',test:()=>Math.abs(cool-7)<0.05&&pct()<=10},
-    {t:'극 표층수의 밀도가 침강 기준과 <b>같아지는</b> 경계(세기 1~5 %)를 찾아보세요.',hint:'노란 기준선에 파란 막대 끝을 맞춰요',test:()=>pct()>=1&&pct()<=5},
+    {t:'냉각·결빙은 <b>7.0</b>으로 두고 빙하 융해수만 늘려 순환을 <b>10 % 이하</b>로 약하게 만들어 보세요.',test:()=>Math.abs(cool-7)<0.05&&pct()<=10},
+    {t:'극 표층수의 밀도가 침강 기준과 <b>같아지는</b> 경계를 찾아보세요.',hint:'노란 기준선에 막대 끝을 맞춰요 (차이 0.00005 이내)',test:()=>Math.abs(pR()-REF)<0.00005},
     {t:'<b>AMOC의 실제 사례 3가지</b>를 모두 불러와 비교해 보세요.',hint:'② 실험 탭 아래쪽 버튼',test:()=>realSeen.size>=3},
   ]});
 })();

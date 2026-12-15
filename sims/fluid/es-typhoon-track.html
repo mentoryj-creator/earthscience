@@ -129,8 +129,19 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 </style>
 <style>
 
-  #oT4 { font-size: 22px; min-height: 200px; }
-  #realBox .sim-btn { font-size: 20px; padding: 6px 11px; }
+  /* 오른쪽 패널이 스크롤 없이 한 화면에 들어오도록 촘촘하게 */
+  .sim-panel { gap: 10px; }
+  .sim-tabpage { gap: 10px; }
+  .sim-box { padding: 10px 18px; }
+  .sim-box h4 { font-size: 23px; margin-bottom: 4px; }
+  .sim-box.blue .sim-btn { font-size: 21px; padding: 5px 12px; }
+  .lbl2 { font-size: 21px; color: #1d4ed8; }
+  #oT4 { font-size: 20px; line-height: 1.4; min-height: 172px; }
+  #oT4 .sim-big { font-size: 30px; }
+  #probe { font-size: 18px; padding: 6px 18px; }
+  #realBox .sim-btn { font-size: 19px; padding: 5px 11px; }
+  #realOut { font-size: 17px !important; line-height: 1.4; }
+  .real-src { font-size: 16px; margin-top: 2px; }
 
 </style>
 <style id="mission-pop-css">
@@ -173,12 +184,13 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
       <div class="sim-tabpage" data-page="predict"><div class="sim-box" id="predictBox"></div></div>
       <div class="sim-tabpage" data-page="lab">
         <div class="sim-box blue">
-          <h4>출발 시기</h4>
-          <div class="sim-btns"><button class="sim-btn on" data-mo="8" type="button">7~8월</button><button class="sim-btn" data-mo="9" type="button">9월</button></div>
-          <div class="sim-btns" style="margin-top:10px"><button class="sim-btn orange on" id="bT4" type="button">❚❚ 멈춤</button><button class="sim-btn" id="bT4b" type="button">↺ 다시 출발</button></div>
+          <div class="sim-btns" style="align-items:center"><b class="lbl2">출발 시기</b><button class="sim-btn on" data-mo="8" type="button">7~8월</button><button class="sim-btn" data-mo="9" type="button">9월</button><button class="sim-btn orange on" id="bT4" type="button">❚❚ 멈춤</button><button class="sim-btn" id="bT4b" type="button">↺ 다시</button></div>
+          <h4 style="margin-top:8px">북태평양 고기압의 세력</h4>
+          <div class="sim-row" style="margin:0"><input type="range" class="sim-range" id="rHi" min="0" max="100" step="5" value="70" aria-label="북태평양 고기압의 세력"><span class="sim-val" id="vHi" style="min-width:140px;font-size:22px"></span></div>
+          <div class="sim-note" style="font-size:17px">강할수록 고기압이 서쪽으로 넓게 뻗어, 태풍이 더 서쪽에서 전향해요.</div>
         </div>
         <div class="sim-box key" id="oT4"></div>
-        <div class="sim-box" id="probe" style="font-size:20px">지도를 눌러 해수면 온도를 재 보세요.</div>
+        <div class="sim-box" id="probe">지도를 눌러 해수면 온도를 재 보세요.</div>
         <div class="sim-box" id="realBox">
           <h4>실제 태풍의 경로</h4>
           <div class="sim-btns"><button class="sim-btn orange" data-mo="maemi" type="button">매미 (2003)</button><button class="sim-btn orange" data-mo="hinnamnor" type="button">힌남노 (2022)</button></div>
@@ -389,7 +401,15 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   const TR={8:[[146,11],[138,16],[131,21],[127,26],[125.5,30],[127,34],[130,38],[135,43],[142,48]],9:[[149,12],[141,17],[135,22],[132,26],[132,30],[135,34],[140,38],[147,43],[155,47]],
     maemi:[[141,15],[135,18.5],[129.5,22],[126,24.8],[125.3,28],[126.8,32],[128.1,34.9],[129.5,37],[133,40],[138,43]],
     hinnamnor:[[146,26.5],[140,26.5],[133,26],[127,25],[125,25.5],[125.5,29],[127.3,32.5],[128.6,34.9],[130.5,37.5],[134,41]]};
-  const NM={8:'7~8월 태풍',9:'9월 태풍',maemi:'태풍 매미 (2003)',hinnamnor:'태풍 힌남노 (2022)'};
+  const NM={8:'7~8월 태풍',9:'9월 태풍',c:'고기압 세력을 바꾼 태풍',maemi:'태풍 매미 (2003)',hinnamnor:'태풍 힌남노 (2022)'};
+  // ---- 북태평양 고기압의 세력(kH, 0~1) → 고기압의 서쪽 끝 · 전향점 · 포물선 경로 ----
+  // 세력이 강할수록 고기압이 서쪽으로 확장 → 태풍이 고기압 가장자리를 따라 더 서쪽·북쪽까지 가서 전향
+  let kH=0.7,prevV=[];const HK={8:0.7,9:0.3,maemi:0.55,hinnamnor:0.85},hiSeen=new Set();
+  const hiEdge=()=>143-18*kH,vtx=()=>[hiEdge()-2,24+6*kH];   // 전향점: 약함 약 141°E → 강함 약 123°E
+  function genTrack(){const [lv,av]=vtx(),as=(148-lv)/((av-12)**2),an=22/((46-av)**2),P=[];
+    for(let la=12;la<=46.01;la+=2.5)P.push([lv+(la<av?as:an)*(la-av)**2,la]);return P;}
+  const rHi=document.getElementById('rHi');
+  function showHi(){rHi.value=Math.round(kH*100);document.getElementById('vHi').textContent=(kH<0.35?'약함':kH<0.7?'보통':'강함')+' '+Math.round(kH*100)+'%';}
   const RT={maemi:'2003년 9월, 미야코섬 부근에서 중심 기압 <b>910 hPa</b>까지 발달한 뒤 북상해 <b>경남 사천 부근</b>에 상륙했어요. 해일과 강풍으로 큰 피해를 남겼어요.',
     hinnamnor:'2022년 8월 말 북위 25° 부근에서 생겨 <b>남서쪽으로 내려갔다가</b> 방향을 바꿔 북상한 드문 경로였어요. 9월 6일 <b>경남 거제 부근</b>에 상륙했어요.'};
   let mo='8',t=0,play=true,I=12,hist=[],maxI=0,landStop=false,wakeSeen=false;const doneSet=new Set();
@@ -398,9 +418,17 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   function reset(){t=0;I=12;hist=[];maxI=0;wake.fill(0);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)sst[j*GW+i]=base(i,j);}
   reset();
   const bp=document.getElementById('bT4');const setPlay=v=>{play=v;bp.textContent=play?'❚❚ 멈춤':'▶ 계속';bp.classList.toggle('on',play);};
-  function setMo(m){mo=m;reset();setPlay(true);document.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('on',x.dataset.mo===m));
+  function setMo(m){if(HK[m]!=null&&m!=='c')setK(HK[m],false);mo=m;reset();setPlay(true);document.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('on',x.dataset.mo===m));
     document.getElementById('realOut').innerHTML=RT[m]?'<b>'+NM[m]+'</b> · '+RT[m]:'버튼을 누르면 실제 태풍의 대략적인 경로로 출발해요.';}
   document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>setMo(b.dataset.mo));
+  const isReal=m=>m==='maemi'||m==='hinnamnor';
+  function setK(v,keepPrev){if(keepPrev&&!isReal(mo)){const pv=vtx();if(!prevV.length||Math.abs(prevV[prevV.length-1][0]-pv[0])>0.5){prevV.push(pv);if(prevV.length>4)prevV.shift();}}
+    kH=v;showHi();if(kH<=0.3)hiSeen.add('w');if(kH>=0.8)hiSeen.add('s');}
+  // 슬라이더를 움직이면 그 세력에 맞는 경로로 다시 출발 (이전 전향점은 흐리게 남겨 비교)
+  rHi.oninput=e=>{setK(+e.target.value/100,true);mo='c';reset();setPlay(true);document.querySelectorAll('[data-mo]').forEach(x=>x.classList.remove('on'));
+    document.getElementById('realOut').innerHTML='버튼을 누르면 실제 태풍의 대략적인 경로로 출발해요.';};
+  showHi();
+  const pathOf=m=>isReal(m)?TR[m]:genTrack();
   bp.onclick=()=>setPlay(!play);
   document.getElementById('bT4b').onclick=()=>{reset();setPlay(true);};
   c.addEventListener('pointerdown',e=>{const p=S.pt(e);if(isLand(p.x,p.y)){SIM.toast('육지예요. 바다를 눌러 주세요','warn');return;}
@@ -409,7 +437,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   const cat=w=>w<17?'열대 저압부':w<25?'태풍 (−)':w<33?'태풍 (중)':w<44?'태풍 (강)':w<54?'태풍 (매우강)':'태풍 (초강력)';
   let acc=0,onLandNow=false;
   SIM.loop('slideMain',(tm,dt)=>{
-    const P=TR[mo];let pos=cr(P,t),px=X(pos[0]),py=Y(pos[1]);
+    const P=pathOf(mo);let pos=cr(P,t),px=X(pos[0]),py=Y(pos[1]);
     const gi=Math.max(0,Math.min(GW-1,Math.floor(px/W*GW))),gj=Math.max(0,Math.min(GH-1,Math.floor(py/H*GH)));
     const s=sst[gj*GW+gi]-0.15*wake[gj*GW+gi],onLand=isLand(px,py);onLandNow=onLand;
     if(play&&t<1){const sp=pos[1]<25?0.045:0.07;t=Math.min(1,t+dt*sp);
@@ -422,14 +450,26 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     renderSST();S.begin();g.imageSmoothingEnabled=true;g.drawImage(sg,0,0,W,H);g.drawImage(land,0,0,W,H);
     g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.fillStyle='rgba(255,255,255,.8)';g.font=SIM.font(15,false);g.textAlign='left';
     for(let la=10;la<=45;la+=10){g.beginPath();g.moveTo(0,Y(la));g.lineTo(W,Y(la));g.stroke();g.fillText(la+'°N',4,Y(la)-4);}for(let lo=110;lo<=150;lo+=10){g.beginPath();g.moveTo(X(lo),0);g.lineTo(X(lo),H);g.stroke();g.fillText(lo+'°E',X(lo)+4,H-6);}
-    const m9=mo==='9'||mo==='maemi',hx=m9?X(156):X(150),hy=Y(27);g.fillStyle='rgba(220,38,38,.18)';g.beginPath();g.ellipse(hx,hy,m9?190:250,140,0,0,7);g.fill();g.fillStyle='#b91c1c';g.font=SIM.font(30);g.textAlign='center';g.fillText('고',hx,hy+10);g.font=SIM.font(17);g.fillText('북태평양 고기압',hx,hy+36);
+    // 북태평양 고기압: 세력이 강할수록 서쪽 끝(hiEdge)이 서쪽으로, 크기도 커짐
+    {const e=hiEdge(),cxL=e+14+4*kH,hx=X(cxL),hy=Y(26),rx=X(cxL)-X(e),ry=Y(26-(8+3*kH))-hy;
+      const hg=g.createRadialGradient(hx,hy,10,hx,hy,rx);hg.addColorStop(0,'rgba(220,38,38,'+(0.25+0.2*kH)+')');hg.addColorStop(1,'rgba(220,38,38,.08)');g.fillStyle=hg;g.beginPath();g.ellipse(hx,hy,rx,ry,0,0,7);g.fill();
+      g.strokeStyle='rgba(185,28,28,.6)';g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.ellipse(hx,hy,rx,ry,0,0,7);g.stroke();g.setLineDash([]);
+      g.fillStyle='#b91c1c';g.font=SIM.font(30);g.textAlign='center';g.fillText('고',hx,hy+10);g.font=SIM.font(17);g.fillText('북태평양 고기압',hx,hy+36);
+      // 고기압 가장자리를 따라 도는 바람 (시계 방향)
+      g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=3;const ph=(tm/4000)%1;for(let k=0;k<6;k++){const a0=k/6*6.283+ph*6.283;g.beginPath();g.ellipse(hx,hy,rx*0.82,ry*0.82,0,a0,a0+0.45);g.stroke();
+        const ex=hx+rx*0.82*Math.cos(a0+0.45),ey=hy+ry*0.82*Math.sin(a0+0.45);g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(ex,ey,4,0,7);g.fill();}}
+    // 전향점 (생성 경로일 때): 지금 + 이전 위치
+    if(!isReal(mo)){prevV.forEach(([lo,la],i)=>{g.fillStyle='rgba(255,255,255,'+(0.25+0.12*i)+')';g.beginPath();g.arc(X(lo),Y(la),7,0,7);g.fill();});
+      const [vl,va]=vtx(),vx=X(vl),vy=Y(va);g.strokeStyle='#fff';g.fillStyle='#facc15';g.lineWidth=3;g.beginPath();g.arc(vx,vy,10,0,7);g.fill();g.stroke();
+      g.setLineDash([4,5]);g.strokeStyle='rgba(250,204,21,.8)';g.lineWidth=2;g.beginPath();g.moveTo(vx,vy);g.lineTo(vx,H);g.stroke();g.setLineDash([]);
+      g.fillStyle='rgba(15,23,42,.75)';g.fillRect(vx-118,vy-46,108,30);g.fillStyle='#fde68a';g.font=SIM.font(16);g.textAlign='center';g.fillText('전향점 '+vl.toFixed(0)+'°E',vx-64,vy-26);}
     g.fillStyle='rgba(255,255,255,.85)';g.font=SIM.font(18);g.fillText('편서풍 →→',X(115),Y(43));
     g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([6,8]);g.lineWidth=2;g.beginPath();for(let s2=0;s2<=1;s2+=0.01){const q=cr(P,s2);s2?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1]));}g.stroke();g.setLineDash([]);
     hist.forEach((h,i)=>{if(i===0)return;const a=hist[i-1];g.strokeStyle=h[2]<17?'#94a3b8':h[2]<33?'#facc15':h[2]<44?'#f97316':'#dc2626';g.lineWidth=5;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(h[0],h[1]);g.stroke();});
     const R=10+I*0.9;g.save();g.translate(px,py);g.rotate(-tm/300);g.strokeStyle='#fff';g.lineWidth=5;for(let k=0;k<2;k++){g.beginPath();g.arc(0,0,R,k*Math.PI,k*Math.PI+2.2);g.stroke();}g.fillStyle=I<17?'#94a3b8':'#dc2626';g.beginPath();g.arc(0,0,R*0.45,0,7);g.fill();g.restore();
     g.fillStyle='rgba(15,23,42,.75)';g.fillRect(W-250,10,240,40);const lgd=g.createLinearGradient(W-240,0,W-80,0);[16,21,26,30].forEach((v,k)=>{const cc=col(v);lgd.addColorStop(k/3,'rgb('+cc.join(',')+')');});g.fillStyle=lgd;g.fillRect(W-240,20,160,18);g.fillStyle='#fff';g.font=SIM.font(15,false);g.textAlign='left';g.fillText('수온 낮음→높음',W-74,34);
     g.fillStyle='rgba(15,23,42,.75)';g.fillRect(10,10,250,34);g.fillStyle='#fde68a';g.font=SIM.font(18);g.fillText(NM[mo],20,33);
-    acc+=dt;if(acc>0.2){acc=0;document.getElementById('oT4').innerHTML='<h4>태풍 정보</h4><div>위치: 북위 <b>'+pos[1].toFixed(1)+'°</b>, 동경 <b>'+pos[0].toFixed(1)+'°</b></div><div>아래 해수면 온도: <b>'+(onLand?'육지':s.toFixed(1)+' ℃')+'</b></div><div>최대 풍속 ≈ <span class="sim-big">'+Math.round(I)+'</span> m/s</div><div><b class="or">'+cat(I)+'</b> · '+(onLand?'상륙! 수증기 공급 ✕ + 마찰 → <b>약화</b>':s>=26.5?'따뜻한 바다 → <b>강화</b>':'찬 바다 → <b>약화</b>')+'</div>'+(t>=1?'<div class="sim-note">이동 완료! ↺ 다시 출발</div>':'');}
+    acc+=dt;if(acc>0.2){acc=0;document.getElementById('oT4').innerHTML='<h4>태풍 정보'+(t>=1?' <span style="font-size:17px;color:#16a34a">· 이동 완료!</span>':'')+'</h4><div>북위 <b>'+pos[1].toFixed(1)+'°</b>, 동경 <b>'+pos[0].toFixed(1)+'°</b> · 바다 <b>'+(onLand?'육지':s.toFixed(1)+' ℃')+'</b></div><div>최대 풍속 ≈ <span class="sim-big">'+Math.round(I)+'</span> m/s</div><div><b class="or">'+cat(I)+'</b> · '+(onLand?'상륙! 수증기 공급 ✕ + 마찰 → <b>약화</b>':s>=26.5?'따뜻한 바다 → <b>강화</b>':'찬 바다 → <b>약화</b>')+'</div>';}
   });
 
   SIM.tabs();
@@ -444,6 +484,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     {t:'태풍이 <b>육지 위에 있을 때</b> 멈춰 세기가 줄어드는 것을 확인해 보세요.',test:()=>landStop},
     {t:'태풍이 지나간 바다를 눌러 <b>찬 꼬리</b>(1.5 ℃ 이상 낮아진 곳)를 찾아보세요.',hint:'지나간 경로 바로 옆 바다를 눌러요',test:()=>wakeSeen},
     {t:'<b>실제 태풍 2개</b>(매미·힌남노)의 경로를 끝까지 따라가 보세요.',hint:'② 실험 탭 아래쪽 버튼',test:()=>doneSet.has('maemi')&&doneSet.has('hinnamnor')},
+    {t:'북태평양 고기압 세력을 <b>약하게(30 % 이하)</b>, <b>강하게(80 % 이상)</b> 바꿔 전향점이 어디로 움직이는지 비교해 보세요.',hint:'세력이 강하면 전향점이 서쪽으로!',test:()=>hiSeen.has('w')&&hiSeen.has('s')},
   ]});
 })();
 </script>

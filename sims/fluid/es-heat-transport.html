@@ -162,7 +162,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 </div>
 <div class="slide sim-slide active" id="slideMain">
   <div class="ppt-title"><span class="sim-tag">시뮬레이션</span>해류가 열을 나르지 못하면?</div>
-  <div class="ppt-subtitle">순환의 세기를 줄이며 <span class="or">위도별 기온</span>이 어떻게 달라지는지 그래프로 비교해 봐요.</div>
+  <div class="ppt-subtitle">순환의 세기를 바꾸며<span class="or">위도별 기온</span>이 어떻게 달라지는지 그래프로 비교해 봐요.</div>
   <div class="sim-wrap">
     <div class="sim-stage light"><canvas id="cJ" width="1060" height="610" role="img" aria-label="해류의 열 운반 모형과 위도별 기온 그래프"></canvas></div>
     <div class="sim-panel">
@@ -175,8 +175,8 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
       <div class="sim-tabpage" data-page="lab">
         <div class="sim-box blue">
           <h4>해양 순환의 세기</h4>
-          <div class="sim-row"><span class="lbl">세기</span><input type="range" class="sim-range" id="rJ" min="0" max="100" step="1" value="100" aria-label="해양 순환의 세기"><span class="sim-val" id="vJ"></span></div>
-          <div class="sim-btns"><button class="sim-btn" data-j="100" type="button">현재 (100 %)</button><button class="sim-btn" data-j="50" type="button">약화 (50 %)</button><button class="sim-btn orange" data-j="0" type="button">멈춤 (0 %)</button></div>
+          <div class="sim-row"><span class="lbl">세기</span><input type="range" class="sim-range" id="rJ" min="0" max="150" step="1" value="100" aria-label="해양 순환의 세기"><span class="sim-val" id="vJ"></span></div>
+          <div class="sim-btns"><button class="sim-btn" data-j="150" type="button">강화 (150 %)</button><button class="sim-btn" data-j="100" type="button">현재 (100 %)</button><button class="sim-btn" data-j="50" type="button">약화 (50 %)</button><button class="sim-btn orange" data-j="0" type="button">멈춤 (0 %)</button></div>
         </div>
         <div class="sim-box key" id="oJ"></div>
         <div class="sim-box" id="realBox">
@@ -376,7 +376,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   const LO=0,HI=75,diff=()=>Teq(LO,k)-Teq(HI,k);
   let cur=[];for(let l=0;l<=90;l+=2)cur.push(Teq(l,100));
   function out(){document.getElementById('vJ').textContent=k+' %';r.value=k;document.querySelectorAll('[data-j]').forEach(b=>b.classList.toggle('on',+b.dataset.j===k));
-    document.getElementById('oJ').innerHTML='<h4>열 수송 '+k+' %</h4><div>적도 <b style="color:#dc2626">'+Teq(LO,k).toFixed(1)+' ℃</b> · 북위 75° <b style="color:#2563eb">'+Teq(HI,k).toFixed(1)+' ℃</b></div><div>온도 차 <span class="sim-big" style="font-size:34px">'+diff().toFixed(1)+' ℃</span></div><div class="sim-note">'+(k>80?'열이 잘 분배되고 있어요.':k>30?'고위도는 <b>식고</b>, 저위도는 <b>더워져요</b>.':'위도별 온도 차가 <b>크게 증가</b>했어요!')+'</div>';}
+    document.getElementById('oJ').innerHTML='<h4>열 수송 '+k+' %</h4><div>적도 <b style="color:#dc2626">'+Teq(LO,k).toFixed(1)+' ℃</b> · 북위 75° <b style="color:#2563eb">'+Teq(HI,k).toFixed(1)+' ℃</b></div><div>온도 차 <span class="sim-big" style="font-size:34px">'+diff().toFixed(1)+' ℃</span></div><div class="sim-note">'+(k>110?'열이 <b>더 많이</b> 운반돼 고위도는 <b>따뜻해지고</b> 저위도는 <b>시원해져</b> 온도 차가 줄어요.':k>80?'열이 잘 분배되고 있어요.':k>30?'고위도는 <b>식고</b>, 저위도는 <b>더워져요</b>.':'위도별 온도 차가 <b>크게 증가</b>했어요!')+'</div>';}
   const setK=v=>{k=v;if([0,50,100].includes(k))seenK.add(k);out();};
   r.oninput=e=>setK(+e.target.value);document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>setK(+b.dataset.j));
   const bo=document.getElementById('bObs');bo.onclick=()=>{obs=!obs;bo.classList.toggle('on',obs);bo.textContent=obs?'관측 기온 숨기기':'관측 기온 표시';

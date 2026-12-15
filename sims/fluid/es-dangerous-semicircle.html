@@ -175,6 +175,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
       <div class="sim-tabpage" data-page="predict"><div class="sim-box" id="predictBox"></div></div>
       <div class="sim-tabpage" data-page="lab">
         <div class="sim-box blue">
+          <div class="sim-btns" style="margin-bottom:8px"><button class="sim-btn orange on" id="bMap" type="button">🗺 이동 경로 지도</button><span class="sim-note" style="align-self:center">경로 위 태풍을 누르면 크게 보여요</span></div>
           <div class="sim-row"><span class="lbl">이동 속도</span><input type="range" class="sim-range" id="rT3" min="0" max="15" step="0.5" value="10" aria-label="태풍의 이동 속도"><span class="sim-val" id="vT3"></span></div>
           <div class="sim-btns"><button class="sim-btn on" data-dir="0" type="button">북쪽으로</button><button class="sim-btn" data-dir="45" type="button">북동쪽으로</button><button class="sim-btn" data-dir="-45" type="button">북서쪽으로</button></div>
         </div>
@@ -368,32 +369,92 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 </script>
 <script>
 (function(){
-  const c=document.getElementById('cT3'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;let sp=10,dir=0,pr=null,flagDanger=false,minSafe=99;const realSeen=new Set();
+  const c=document.getElementById('cT3'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;let sp=10,dir=0,pr=null,flagDanger=false,minSafe=99,view='map',sel=-1;const realSeen=new Set(),trackSeen=new Set();
+  // ---- 북서태평양 태풍의 대표 경로: 북서쪽으로 오다가 북위 26° 부근에서 전향해 북동쪽으로 (포물선) ----
+  const LX=lon=>60+(lon-110)/40*940,LY=lat=>20+(45-lat)/40*570;
+  const trLon=lat=>124+(lat<26?0.09:0.05)*(lat-26)*(lat-26);
+  const TP=[[12,5.5],[16,5.5],[20,5],[23.5,4],[26,3],[29,7],[32.5,10],[36,13],[40,15]].map(([lat,v],i)=>{
+    const e=0.3,dl=trLon(lat+e)-trLon(lat-e),d=Math.atan2(dl*Math.cos(lat*Math.PI/180),2*e)*180/Math.PI;
+    return {i,lat,lon:trLon(lat),sp:v,dir:Math.round(d),x:LX(trLon(lat)),y:LY(lat)};});
+  const LAND=[[[110,45],[121,45],[122,40.5],[121,39],[121.5,37.2],[122.5,37],[120.5,35],[121.8,31],[121.5,28.5],[119.5,25.5],[116.5,23],[113,22],[110,21]],
+    [[124.6,40],[125.2,37.8],[126.4,34.5],[128.4,34.8],[129.4,35.5],[129.4,37.1],[128.4,38.6],[130.6,42.5],[124,42.5]],
+    [[129.8,33.4],[130.4,31.2],[131.4,31.4],[132,33.4],[133.5,33.4],[135.2,33.5],[136.8,34.3],[139.8,34.9],[140.9,36],[141,38.3],[142,39.5],[141.4,41.4],[140,40.6],[139.9,39],[138.6,37.6],[136.8,37.2],[136,35.7],[133,35.5],[131,34.4]],
+    [[140,41.6],[141.2,41.4],[143.2,42],[145.5,43.3],[142,45.4],[141.6,45.3],[140.2,43.2]],
+    [[120.2,22.6],[120.9,21.9],[121.9,24.6],[121.6,25.3],[120.1,23.7]],
+    [[119.8,16.2],[120.4,18.4],[122.2,18.5],[122.1,16.4],[124.1,13.7],[121.6,13.6],[120.6,14.4]]];
+  const DIRN=d=>{const k=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];return k[((Math.round(d/22.5)%16)+16)%16];};
+  // 확대 그림의 배경: 경로 지도에서 그 태풍이 있던 자리를 크게 확대한 바다·육지
+  let bgP=null;const NAMES=[['한반도',127.6,37.2],['일본',137.5,36.6],['규슈',130.8,32.4],['중국',114,33],['대만',121,23.8],['필리핀',121.3,16.8],['제주도',126.5,33.3]];
+  function drawZoomBase(){const p=bgP||TP[6],Z=3.2,cx0=530,cy0=310,tx=x=>cx0+(x-p.x)*Z,ty=y=>cy0+(y-p.y)*Z;
+    g.fillStyle='#bfdbfe';g.fillRect(0,0,W,H);
+    g.save();g.translate(cx0,cy0);g.scale(Z,Z);g.translate(-p.x,-p.y);
+    g.strokeStyle='rgba(30,64,175,.25)';g.lineWidth=1.2/Z;for(let lon=110;lon<=150;lon+=5){g.beginPath();g.moveTo(LX(lon),0);g.lineTo(LX(lon),H);g.stroke();}for(let lat=5;lat<=45;lat+=5){g.beginPath();g.moveTo(0,LY(lat));g.lineTo(W,LY(lat));g.stroke();}
+    g.fillStyle='#d9f99d';g.strokeStyle='#65a30d';g.lineWidth=2.5/Z;LAND.forEach(q=>{g.beginPath();q.forEach(([lo,la],i)=>i?g.lineTo(LX(lo),LY(la)):g.moveTo(LX(lo),LY(la)));g.closePath();g.fill();g.stroke();});
+    g.restore();
+    g.font=SIM.font(16,false);g.fillStyle='#1e3a8a';for(let lon=110;lon<=150;lon+=5){const x=tx(LX(lon));if(x>10&&x<W-10){g.textAlign='center';g.fillText(lon+'°E',x,H-8);}}
+    for(let lat=5;lat<=45;lat+=5){const y=ty(LY(lat));if(y>20&&y<H-20){g.textAlign='left';g.fillText(lat+'°N',8,y-4);}}
+    g.font=SIM.font(22);g.fillStyle='#3f6212';g.textAlign='center';NAMES.forEach(([n,lo,la])=>{const x=tx(LX(lo)),y=ty(LY(la));if(x>40&&x<W-40&&y>30&&y<H-20)g.fillText(n,x,y);});
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,W,H);}
+  function drawMap(tm){
+    g.fillStyle='#bfdbfe';g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(30,64,175,.18)';g.lineWidth=1;g.font=SIM.font(15,false);g.fillStyle='#1e3a8a';
+    for(let lon=110;lon<=150;lon+=10){g.beginPath();g.moveTo(LX(lon),0);g.lineTo(LX(lon),H);g.stroke();g.textAlign='center';g.fillText(lon+'°E',LX(lon),H-6);}
+    for(let lat=10;lat<=40;lat+=10){g.beginPath();g.moveTo(0,LY(lat));g.lineTo(W,LY(lat));g.stroke();g.textAlign='left';g.fillText(lat+'°N',6,LY(lat)-4);}
+    g.fillStyle='#d9f99d';g.strokeStyle='#65a30d';g.lineWidth=2;LAND.forEach(p=>{g.beginPath();p.forEach(([lo,la],i)=>i?g.lineTo(LX(lo),LY(la)):g.moveTo(LX(lo),LY(la)));g.closePath();g.fill();g.stroke();});
+    g.fillStyle='#3f6212';g.font=SIM.font(17);g.textAlign='center';g.fillText('한반도',LX(127.4),LY(37.2));g.fillText('일본',LX(137.5),LY(36.6));g.fillText('중국',LX(114),LY(33));g.fillText('필리핀',LX(121.3),LY(16.8));
+    // 바람 띠
+    const band=(lat,dx,t,col)=>{g.fillStyle=col;g.font=SIM.font(19);g.textAlign='center';g.fillText(t,LX(145),LY(lat)-10);g.strokeStyle=col;g.lineWidth=3;for(let i=0;i<3;i++){const x=LX(139)+i*70+((tm/40*dx)%70+70)%70-35;g.beginPath();g.moveTo(x,LY(lat));g.lineTo(x+30*dx,LY(lat));g.stroke();g.beginPath();g.moveTo(x+38*dx,LY(lat));g.lineTo(x+26*dx,LY(lat)-6);g.lineTo(x+26*dx,LY(lat)+6);g.fill();}};
+    band(40.5,1,'편서풍 (서→동)','#7c3aed');band(14,-1,'무역풍 (동→서)','#ea580c');
+    g.fillStyle='rgba(220,38,38,.75)';g.font=SIM.font(18);g.textAlign='center';g.fillText('북태평양 고기압',LX(146),LY(27));g.font=SIM.font(15,false);g.fillText('(가장자리를 따라 돌아요)',LX(146),LY(27)+20);
+    // 포물선 경로
+    g.strokeStyle='rgba(15,23,42,.55)';g.lineWidth=4;g.setLineDash([12,8]);g.beginPath();for(let lat=10;lat<=42.01;lat+=0.25){const x=LX(trLon(lat)),y=LY(lat);lat>10?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.setLineDash([]);
+    {const x1=LX(trLon(42.5)),y1=LY(42.5),x0=LX(trLon(42)),y0=LY(42),an=Math.atan2(y1-y0,x1-x0);g.fillStyle='rgba(15,23,42,.7)';g.save();g.translate(x1,y1);g.rotate(an);g.beginPath();g.moveTo(14,0);g.lineTo(-6,-10);g.lineTo(-6,10);g.closePath();g.fill();g.restore();}
+    g.fillStyle='#0f172a';g.font=SIM.font(18);g.textAlign='right';g.fillText('전향점 ↗',LX(124)-22,LY(26)+6);
+    // 경로 위 태풍: 진행 방향 오른쪽 반(빨강) = 위험 반원
+    TP.forEach(p=>{const th=(p.dir-90)*Math.PI/180,R=sel===p.i?26:20;g.save();g.translate(p.x,p.y);g.rotate(th+Math.PI/2);
+      g.fillStyle='rgba(220,38,38,.75)';g.beginPath();g.moveTo(0,0);g.arc(0,0,R,-Math.PI/2,Math.PI/2);g.fill();g.fillStyle='rgba(37,99,235,.65)';g.beginPath();g.moveTo(0,0);g.arc(0,0,R,Math.PI/2,Math.PI*1.5);g.fill();
+      g.strokeStyle=sel===p.i?'#facc15':'#fff';g.lineWidth=sel===p.i?4:2;g.beginPath();g.arc(0,0,R,0,7);g.stroke();
+      g.rotate(-tm/700);g.strokeStyle='#fff';g.lineWidth=2.5;for(let k=0;k<2;k++){g.beginPath();g.arc(0,0,R*0.55,k*Math.PI,k*Math.PI+2,false);g.stroke();}g.restore();
+      g.fillStyle='#0f172a';g.font=SIM.font(15);g.textAlign='left';g.fillText(p.sp+' m/s',p.x+R+6,p.y+5);});
+    g.fillStyle='rgba(15,23,42,.8)';g.beginPath();g.roundRect(14,14,540,64,12);g.fill();g.fillStyle='#fde68a';g.font=SIM.font(22);g.textAlign='left';g.fillText('👆 경로 위의 태풍을 누르면 크게 볼 수 있어요',28,42);
+    g.fillStyle='#e2e8f0';g.font=SIM.font(16,false);g.fillText('빨강 = 진행 방향 오른쪽(위험 반원) · 파랑 = 왼쪽(안전 반원)',28,66);}
   const rS=document.getElementById('rT3');const Vmax=40,Rm=70,cx=530,cy=310;
   const rot=r=>r<Rm?Vmax*r/Rm:Vmax*Math.pow(Rm/r,0.55);
   const mv=()=>{const th=(dir-90)*Math.PI/180;return [Math.cos(th),Math.sin(th)];};
   function wind(x,y){const dx=x-cx,dy=y-cy,R=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),v=rot(R),[mx,my]=mv();const tx=Math.sin(ang)*v,ty=-Math.cos(ang)*v;return {R,v,vx:tx+mx*sp,vy:ty+my*sp,side:mx*dy-my*dx};}
-  function probe(){if(!pr)return;const w=wind(pr.x,pr.y),m=Math.hypot(w.vx,w.vy),right=w.side<0;
-    if(pr.dir===dir&&dir===45&&right&&m>=w.v+sp*0.7)flagDanger=true;if(!right&&w.R<300)minSafe=Math.min(minSafe,m);
-    document.getElementById('probe').innerHTML='<b>'+(right?'<span style="color:#b91c1c">위험 반원</span>':'<span style="color:#1d4ed8">가항 반원</span>')+'</b> · 회전 바람 '+w.v.toFixed(0)+' m/s + 이동 '+sp.toFixed(1)+' m/s → 실제 <span class="sim-big" style="font-size:32px">'+m.toFixed(0)+'</span> m/s';}
+  function probe(){if(!pr)return;const w=wind(pr.x,pr.y),m=Math.hypot(w.vx,w.vy),right=w.side>0;
+    if(pr.dir===dir&&dir>=20&&dir<=70&&right&&m>=w.v+sp*0.7)flagDanger=true;if(!right&&w.R<300)minSafe=Math.min(minSafe,m);
+    document.getElementById('probe').innerHTML='<b>'+(right?'<span style="color:#b91c1c">위험 반원</span>':'<span style="color:#1d4ed8">안전 반원</span>')+'</b> · 회전 바람 '+w.v.toFixed(0)+' m/s + 이동 '+sp.toFixed(1)+' m/s → 실제 <span class="sim-big" style="font-size:32px">'+m.toFixed(0)+'</span> m/s';}
   function out(){document.getElementById('vT3').textContent=sp.toFixed(1)+' m/s';rS.value=sp;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.toggle('on',+b.dataset.dir===dir));
-    document.getElementById('oT3').innerHTML='<h4>최대 풍속 비교</h4><div>오른쪽 (위험 반원): <span class="sim-big">'+(Vmax+sp).toFixed(0)+'</span> m/s</div><div>왼쪽 (가항 반원): <span class="sim-big" style="color:#2563eb">'+(Vmax-sp).toFixed(0)+'</span> m/s</div><div class="sim-note">회전 바람 '+Vmax+' m/s ± 이동 속도 '+sp+' m/s · 차이 '+(2*sp).toFixed(0)+' m/s</div>';if(pr){pr.dir=dir;probe();}}
-  rS.oninput=e=>{sp=+e.target.value;out();};document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{dir=+b.dataset.dir;out();});
-  c.addEventListener('pointerdown',e=>{const p=S.pt(e);if(Math.hypot(p.x-cx,p.y-cy)>300){SIM.toast('태풍 안쪽(원 안)을 눌러 주세요','warn');return;}pr={x:p.x,y:p.y,dir};probe();});
+    document.getElementById('oT3').innerHTML='<h4>최대 풍속 비교</h4><div>오른쪽 (위험 반원): <span class="sim-big">'+(Vmax+sp).toFixed(0)+'</span> m/s</div><div>왼쪽 (안전 반원): <span class="sim-big" style="color:#2563eb">'+(Vmax-sp).toFixed(0)+'</span> m/s</div><div class="sim-note">회전 바람 '+Vmax+' m/s ± 이동 속도 '+sp+' m/s · 차이 '+(2*sp).toFixed(0)+' m/s</div>';if(pr){pr.dir=dir;probe();}}
+  const bMap=document.getElementById('bMap');
+  const setView=v=>{view=v;bMap.classList.toggle('on',v==='map');if(v==='map')pr=null;};
+  bMap.onclick=()=>setView('map');
+  const zoom=()=>{if(view!=='zoom')setView('zoom');};
+  rS.oninput=e=>{sp=+e.target.value;sel=-1;zoom();out();};document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{dir=+b.dataset.dir;sel=-1;zoom();out();});
+  const openTP=p=>{sel=p.i;bgP=p;trackSeen.add(p.i);sp=p.sp;dir=p.dir;pr=null;setView('zoom');out();SIM.toast('북위 '+p.lat+'° · '+DIRN(p.dir)+'쪽으로 '+p.sp+' m/s','info');};
+  c.addEventListener('pointerdown',e=>{const p=S.pt(e);
+    if(view==='map'){let best=null,bd=40;TP.forEach(q=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q;}});if(best)openTP(best);else SIM.toast('점선 경로 위의 태풍을 눌러 보세요','warn');return;}
+    if(p.x<210&&p.y<64){setView('map');return;}
+    if(Math.hypot(p.x-cx,p.y-cy)>300){SIM.toast('태풍 안쪽(원 안)을 눌러 주세요','warn');return;}pr={x:p.x,y:p.y,dir};probe();});
   const REAL=[{n:'저위도 (전향 전)',sp:5.5,d:-45,t:'북위 20° 남쪽에서는 무역풍을 따라 <b>북서쪽</b>으로 시속 약 20 km(5~6 m/s)로 천천히 움직여요.'},
-    {n:'중위도 (전향 후)',sp:14,d:45,t:'북위 30° 부근에서 방향을 바꾼 뒤 편서풍을 타고 <b>북동쪽</b>으로 시속 40~60 km(11~17 m/s)로 빨라져요. 위험 반원과 가항 반원의 차이가 커져요.'}];
-  document.querySelectorAll('[data-real]').forEach(b=>b.onclick=()=>{const k=+b.dataset.real,d=REAL[k];realSeen.add(k);sp=d.sp;dir=d.d;out();
+    {n:'중위도 (전향 후)',sp:14,d:45,t:'북위 30° 부근에서 방향을 바꾼 뒤 편서풍을 타고 <b>북동쪽</b>으로 시속 40~60 km(11~17 m/s)로 빨라져요. 위험 반원과 안전 반원의 차이가 커져요.'}];
+  document.querySelectorAll('[data-real]').forEach(b=>b.onclick=()=>{const k=+b.dataset.real,d=REAL[k];realSeen.add(k);sp=d.sp;dir=d.d;sel=-1;zoom();out();
     document.querySelectorAll('[data-real]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('realOut').innerHTML='<b>'+d.n+'</b> · '+d.t;});
   out();
   SIM.loop('slideMain',(tm)=>{
-    S.begin();g.clearRect(0,0,W,H);const [mx,my]=mv(),th=Math.atan2(my,mx);
+    S.begin();g.clearRect(0,0,W,H);
+    if(view==='map'){drawMap(tm);return;}
+    drawZoomBase();
+    const [mx,my]=mv(),th=Math.atan2(my,mx);
     g.save();g.translate(cx,cy);g.rotate(th+Math.PI/2);g.fillStyle='rgba(220,38,38,.12)';g.beginPath();g.arc(0,0,280,-Math.PI/2,Math.PI/2);g.fill();g.fillStyle='rgba(37,99,235,.10)';g.beginPath();g.arc(0,0,280,Math.PI/2,Math.PI*1.5);g.fill();
-    g.fillStyle='#b91c1c';g.font=SIM.font(30);g.textAlign='center';g.fillText('위험 반원',150,10);g.fillStyle='#1d4ed8';g.fillText('가항 반원',-150,10);g.restore();
+    g.fillStyle='#b91c1c';g.font=SIM.font(30);g.textAlign='center';g.fillText('위험 반원',150,10);g.fillStyle='#1d4ed8';g.fillText('안전 반원',-150,10);g.restore();
     for(let k=1;k<=4;k++){g.strokeStyle='rgba(100,116,139,.35)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,k*65,0,7);g.stroke();}
     g.strokeStyle='#ea580c';g.fillStyle='#ea580c';g.lineWidth=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+mx*120,cy+my*120);g.stroke();g.beginPath();g.moveTo(cx+mx*145,cy+my*145);g.lineTo(cx+mx*115-my*16,cy+my*115+mx*16);g.lineTo(cx+mx*115+my*16,cy+my*115-mx*16);g.fill();
     g.font=SIM.font(22);g.textAlign='center';g.fillText('진행 방향',cx+mx*175,cy+my*175+8);
     const arr=(x,y,vx,vy,col,s,lw)=>{const L=Math.hypot(vx,vy)*s;if(L<2)return;const a=Math.atan2(vy,vx);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke();g.beginPath();g.moveTo(x+Math.cos(a)*(L+8),y+Math.sin(a)*(L+8));g.lineTo(x+Math.cos(a)*L-Math.sin(a)*6,y+Math.sin(a)*L+Math.cos(a)*6);g.lineTo(x+Math.cos(a)*L+Math.sin(a)*6,y+Math.sin(a)*L-Math.cos(a)*6);g.fill();};
-    for(let a=0;a<12;a++){const ang=a/12*6.283+tm/6000;[90,180].forEach(R=>{const x=cx+Math.cos(ang)*R,y=cy+Math.sin(ang)*R,w=wind(x,y),m=Math.hypot(w.vx,w.vy);
+    // 화살표 위치를 시계 반대 방향으로 돌림 (화면 각도가 줄어드는 쪽 = 북반구 태풍의 회전 방향)
+    for(let a=0;a<12;a++){const ang=a/12*6.283-tm/6000;[90,180].forEach(R=>{const x=cx+Math.cos(ang)*R,y=cy+Math.sin(ang)*R,w=wind(x,y),m=Math.hypot(w.vx,w.vy);
       arr(x,y,w.vx,w.vy,m>Vmax+3?'#dc2626':m<Vmax-3?'#2563eb':'#7c3aed',1.3);});}
     if(pr){const w=wind(pr.x,pr.y),ang=Math.atan2(pr.y-cy,pr.x-cx);
       arr(pr.x,pr.y,Math.sin(ang)*w.v,-Math.cos(ang)*w.v,'#2563eb',2.2,5);arr(pr.x+Math.sin(ang)*w.v*2.2,pr.y-Math.cos(ang)*w.v*2.2,mx*sp,my*sp,'#ea580c',2.2,5);arr(pr.x,pr.y,w.vx,w.vy,'#dc2626',2.2,6);
@@ -401,6 +462,9 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     g.fillStyle='#334155';g.beginPath();g.arc(cx,cy,14,0,7);g.fill();g.fillStyle='#fff';g.font=SIM.font(16);g.textAlign='center';g.fillText('눈',cx,cy+6);
     g.fillStyle='#334155';g.font=SIM.font(18,false);g.textAlign='left';g.fillText('화살표 길이 = 실제 풍속 (빨강: 강함, 파랑: 약함)',16,H-16);
     if(pr){g.fillText('누른 곳: 파랑 회전 바람 + 주황 이동 속도 = 빨강 실제 바람',16,H-42);}
+    // 경로 지도로 돌아가기 버튼 + 지금 보고 있는 위치
+    g.fillStyle='#0f172a';g.beginPath();g.roundRect(14,14,190,46,12);g.fill();g.fillStyle='#fff';g.font=SIM.font(20);g.textAlign='center';g.fillText('← 경로 지도로',109,44);
+    g.fillStyle='#334155';g.font=SIM.font(19);g.textAlign='right';g.fillText((sel>=0?'경로 위 북위 '+TP[sel].lat+'° · ':'')+DIRN(dir)+'쪽으로 '+sp.toFixed(1)+' m/s 이동',W-16,40);
   });
 
   SIM.tabs();
@@ -408,13 +472,14 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     q:'북반구에서 <b>북쪽으로 이동하는</b> 태풍이에요. 바람이 더 강한 곳은 진행 방향의 어느 쪽일까요?',
     options:['오른쪽','왼쪽','양쪽이 같다'],answer:0,
     why:'북반구 태풍은 <b>시계 반대 방향</b>으로 돌아요. 진행 방향의 오른쪽에서는 회전 바람과 태풍의 이동 방향이 <b>같아서 더해지고</b>, 왼쪽에서는 서로 반대라 <b>빼져요</b>. 그래서 오른쪽이 위험 반원이에요.',
-    setup:()=>{sp=0;dir=0;out();},
+    setup:()=>{sp=0;dir=0;sel=-1;setView('zoom');out();},
     reached:()=>sp>=8&&dir===0});
   SIM.missions({el:'#missionBox',items:[
-    {t:'위험 반원과 가항 반원의 최대 풍속 차이를 <b>25 m/s 이상</b>으로 만들어 보세요.',test:()=>2*sp>=25},
-    {t:'태풍이 <b>북동쪽</b>으로 갈 때 위험 반원 쪽을 눌러 바람을 재 보세요.',hint:'진행 방향의 오른쪽!',test:()=>flagDanger},
-    {t:'가항 반원에서 실제 풍속이 <b>30 m/s 이하</b>인 지점을 찾아 눌러 보세요.',hint:'이동 속도를 키우면 더 약해져요',test:()=>minSafe<=30},
+    {t:'위험 반원과 안전 반원의 최대 풍속 차이를 <b>25 m/s 이상</b>으로 만들어 보세요.',test:()=>2*sp>=25},
+    {t:'태풍이 <b>북동쪽</b>(전향 후)으로 갈 때 위험 반원 쪽을 눌러 바람을 재 보세요.',hint:'진행 방향의 오른쪽!',test:()=>flagDanger},
+    {t:'안전 반원에서 실제 풍속이 <b>30 m/s 이하</b>인 지점을 찾아 눌러 보세요.',hint:'이동 속도를 키우면 더 약해져요',test:()=>minSafe<=30},
     {t:'<b>실제 태풍의 이동</b> 2가지를 모두 불러와 비교해 보세요.',hint:'② 실험 탭 아래쪽 버튼',test:()=>realSeen.size>=2},
+    {t:'이동 경로 지도에서 <b>전향 전</b>과 <b>전향 후</b>의 태풍을 각각 눌러 위험 반원이 어느 쪽인지 비교해 보세요.',hint:'전향점(북위 26°)의 아래쪽과 위쪽',test:()=>[...trackSeen].some(i=>TP[i].lat<26)&&[...trackSeen].some(i=>TP[i].lat>26)},
   ]});
 })();
 </script>

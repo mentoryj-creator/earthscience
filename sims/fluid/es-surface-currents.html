@@ -133,6 +133,10 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
   .sim-val { min-width: 80px; }
   #expl { font-size: 22px; }
   #realBox .sim-btn { font-size: 20px; padding: 6px 11px; }
+  /* 그림 왼쪽 위: 대양 고르기 */
+  .ocean-sw { position: absolute; left: 20px; top: 16px; z-index: 5; display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(15,23,42,.8); }
+  .ocean-sw .sim-btn { font-size: 24px; padding: 6px 20px; background: transparent; color: #cbd5e1; border-color: #475569; }
+  .ocean-sw .sim-btn.on { background: #3b82f6; color: #fff; border-color: #3b82f6; }
 
 </style>
 <style id="mission-pop-css">
@@ -163,9 +167,9 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 </div>
 <div class="slide sim-slide active" id="slideMain">
   <div class="ppt-title"><span class="sim-tag">시뮬레이션</span>바람이 불면 대양에 어떤 순환이 생길까?</div>
-  <div class="ppt-subtitle">무역풍과 편서풍이 부는 <span class="or">태평양 모형</span>에 표류 부이를 띄워 해류를 따라가 봐요.</div>
+  <div class="ppt-subtitle">무역풍과 편서풍이 부는 <span class="or" id="ocName">태평양 모형</span>에 표류 부이를 띄워 해류를 따라가 봐요.</div>
   <div class="sim-wrap">
-    <div class="sim-stage"><canvas id="cG" width="1060" height="610" role="img" aria-label="태평양 모형의 바람 띠와 표층 해류, 표류 부이"></canvas><div class="sim-hint" style="left:auto;right:70px">바다를 누르면 표류 부이를 띄워요 (최대 3개)</div></div>
+    <div class="sim-stage"><canvas id="cG" width="1060" height="610" role="img" aria-label="태평양 모형의 바람 띠와 표층 해류, 표류 부이"></canvas><div class="ocean-sw"><button class="sim-btn on" data-ocean="pac" type="button">태평양</button><button class="sim-btn" data-ocean="atl" type="button">대서양</button></div><div class="sim-hint" style="left:auto;right:70px">바다를 누르면 표류 부이를 띄워요 (최대 5개)</div></div>
     <div class="sim-panel">
       <div class="sim-tabs">
         <button class="sim-tab on" data-tab="predict">① 예측</button>
@@ -175,12 +179,14 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
       <div class="sim-tabpage" data-page="predict"><div class="sim-box" id="predictBox"></div></div>
       <div class="sim-tabpage" data-page="lab">
         <div class="sim-box blue">
-          <div class="sim-btns"><button class="sim-btn on" id="bG1" type="button">바람</button><button class="sim-btn on" id="bG2" type="button">해류 이름</button><button class="sim-btn" id="bG3" type="button">난류·한류 색</button><button class="sim-btn" id="bG4" type="button">부이 지우기</button></div>
+          <div class="sim-note" style="font-size:21px;color:#334155;margin-bottom:8px">먼저 바다에 <b>부이를 띄워</b> 어느 방향으로 흘러가는지 확인한 뒤, 전체 해류를 열어 비교해 봐요.</div>
+          <div class="sim-btns" style="margin-bottom:10px"><button class="sim-btn orange" id="bG5" type="button">🌊 전체 해류 보기</button></div>
+          <div class="sim-btns"><button class="sim-btn on" id="bG1" type="button">바람</button><button class="sim-btn" id="bG2" type="button">해류 이름</button><button class="sim-btn" id="bG3" type="button">난류·한류 색</button><button class="sim-btn" id="bG4" type="button">부이 지우기</button></div>
           <div class="sim-row" style="margin-top:10px"><span class="lbl">바람 세기</span><input type="range" class="sim-range" id="rG" min="0" max="2" step="0.05" value="1" aria-label="바람 세기"><span class="sim-val" id="vG"></span></div>
         </div>
         <div class="sim-box" id="expl">
           <div>① <b>무역풍</b>(동→서) → 북·남적도 해류</div>
-          <div>② <b>편서풍</b>(서→동) → 북태평양 해류, 남극 순환류</div>
+          <div>② <b>편서풍</b>(서→동) → <span id="ocMid">북태평양 해류</span>, 남극 순환류</div>
           <div>③ 대륙에 막혀 남북으로 돌아 <b>아열대 순환</b> 완성</div>
           <div style="margin-top:4px">서쪽 가장자리에서 고위도로 → <b style="color:#dc2626">난류</b>, 동쪽 가장자리에서 저위도로 → <b style="color:#2563eb">한류</b></div>
         </div>
@@ -374,7 +380,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 (function(){
   const c=document.getElementById('cG'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;
   const OX0=150,OX1=1000,LAT0=65,top=20,bot=590,Y=lat=>top+(LAT0-lat)/(2*LAT0)*(bot-top),iLat=y=>LAT0-(y-top)/(bot-top)*2*LAT0;
-  let showW=true,showN=true,showC=false,ws=1,run=0,realNow=null;const realSeen=new Set(),buoys=[],flags={kuro:false,peru:false,acc:false};
+  let showW=true,showN=false,showC=false,showF=false,ws=1,run=0,realNow=null;const realSeen=new Set(),buoys=[],flags={kuro:false,peru:false,acc:false};
   const d=0.06;
   function psi(x,lat){const X=(1-Math.exp(-x/d))*(1-x);
     if(lat>=0&&lat<=60)return X*Math.sin(Math.PI*lat/60);
@@ -392,18 +398,38 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   b2.onclick=()=>{showN=!showN;b2.classList.toggle('on',showN);};
   b3.onclick=()=>{showC=!showC;b3.classList.toggle('on',showC);};
   document.getElementById('bG4').onclick=()=>{buoys.length=0;};
+  // 처음에는 해류를 숨겨 두고, 부이로 방향을 확인한 뒤 전체 해류를 열어 봄
+  const b5=document.getElementById('bG5');
+  b5.onclick=()=>{showF=!showF;b5.classList.toggle('on',showF);b5.textContent=showF?'🌊 전체 해류 숨기기':'🌊 전체 해류 보기';if(showF)P.forEach(spawn);};
   const rg=document.getElementById('rG');
   function setWs(v){ws=v;rg.value=v;document.getElementById('vG').textContent=Math.round(ws*100)+'%';}
   rg.oninput=e=>setWs(+e.target.value);setWs(1);
   const PX=x=>OX0+x*(OX1-OX0);
-  const BC=['#facc15','#f472b6','#4ade80'];
+  const BC=['#facc15','#f472b6','#4ade80','#fb923c','#c084fc'];let nb=0;
   c.addEventListener('pointerdown',e=>{const p=S.pt(e);const x=(p.x-OX0)/(OX1-OX0),lat=iLat(p.y);
     if(x<0.01||x>0.99||lat>60||lat<-61){SIM.toast('바다 위를 눌러 주세요','warn');return;}
-    if(buoys.length>=3)buoys.shift();buoys.push({x,lat,tr:[],stop:false,acc0:false,col:BC[(buoys.length+buoys.reduce((a,b)=>a+b.x,0)*7|0)%3]});});
-  const REAL=[{n:'쿠로시오 해류',x:0.09,l:30,t:'대양의 서쪽 가장자리를 따라 북쪽으로 흐르는 <b>난류</b>. 가장 빠른 곳은 초속 <b>약 2 m</b>로, 세계에서 손꼽히게 빠른 해류예요.'},
-    {n:'북적도 해류',x:0.5,l:11,t:'북동 무역풍에 밀려 동→서로 흐르는 넓은 해류. 속도는 초속 <b>약 0.2~0.3 m</b>로 느린 편이에요.'},
-    {n:'캘리포니아 해류',x:0.86,l:32,t:'대양의 동쪽 가장자리에서 남쪽(저위도)으로 흐르는 <b>한류</b>. 넓고 느리게(초속 약 0.25 m) 흘러요.'},
-    {n:'남극 순환류',x:0.5,l:-56,t:'대륙에 막히지 않고 남극 대륙을 한 바퀴 도는 해류. 옮기는 물의 양이 <b>세계 최대</b>(약 130~170 Sv)예요.'}];
+    if(buoys.length>=5)buoys.shift();buoys.push({x,lat,tr:[],stop:false,acc0:false,col:BC[nb++%BC.length]});});
+  // 대양별 이름·자료 (바람과 흐름 모형은 같고, 대륙과 해류 이름만 다름)
+  const ACC={n:'남극 순환류',x:0.5,l:-56,t:'대륙에 막히지 않고 남극 대륙을 한 바퀴 도는 해류. 옮기는 물의 양이 <b>세계 최대</b>(약 130~170 Sv)예요.'};
+  const OCEANS={
+    pac:{name:'태평양',west:'아시아 (서쪽)',east:'아메리카 (동쪽)',mid:'북태평양 해류',btn:['쿠로시오','북적도 해류','캘리포니아','남극 순환류'],
+      labs:[['북태평양 해류 →',0.5,50,'#fff'],['← 북적도 해류',0.5,11,'#fff'],['쿠로시오 해류 ↑',0.09,30,'#fca5a5'],['캘리포니아 해류 ↓',0.86,32,'#93c5fd'],['← 남적도 해류',0.5,-9,'#fff'],['동오스트레일리아 해류 ↓',0.13,-28,'#fca5a5'],['페루 해류 ↑',0.88,-28,'#93c5fd'],['남극 순환류 →',0.5,-56,'#fff']],
+      real:[{n:'쿠로시오 해류',x:0.09,l:30,t:'대양의 서쪽 가장자리를 따라 북쪽으로 흐르는 <b>난류</b>. 가장 빠른 곳은 초속 <b>약 2 m</b>로, 세계에서 손꼽히게 빠른 해류예요.'},
+        {n:'북적도 해류',x:0.5,l:11,t:'북동 무역풍에 밀려 동→서로 흐르는 넓은 해류. 속도는 초속 <b>약 0.2~0.3 m</b>로 느린 편이에요.'},
+        {n:'캘리포니아 해류',x:0.86,l:32,t:'대양의 동쪽 가장자리에서 남쪽(저위도)으로 흐르는 <b>한류</b>. 넓고 느리게(초속 약 0.25 m) 흘러요.'},ACC]},
+    atl:{name:'대서양',west:'아메리카 (서쪽)',east:'유럽·아프리카 (동쪽)',mid:'북대서양 해류',btn:['멕시코 만류','북적도 해류','카나리아','남극 순환류'],
+      labs:[['북대서양 해류 →',0.5,50,'#fff'],['← 북적도 해류',0.5,11,'#fff'],['멕시코 만류 ↑',0.09,30,'#fca5a5'],['카나리아 해류 ↓',0.86,28,'#93c5fd'],['← 남적도 해류',0.5,-9,'#fff'],['브라질 해류 ↓',0.1,-28,'#fca5a5'],['벵겔라 해류 ↑',0.88,-28,'#93c5fd'],['남극 순환류 →',0.5,-56,'#fff']],
+      real:[{n:'멕시코 만류(걸프 스트림)',x:0.09,l:30,t:'북아메리카 동쪽 해안을 따라 북쪽으로 흐르는 <b>난류</b>. 가장 빠른 곳은 초속 <b>약 2 m</b>이고, 북대서양 해류로 이어져 서유럽을 따뜻하게 해요.'},
+        {n:'북적도 해류',x:0.5,l:11,t:'북동 무역풍에 밀려 아프리카 쪽에서 카리브해 쪽으로(동→서) 흐르는 넓은 해류. 속도는 초속 <b>약 0.1~0.3 m</b>로 느린 편이에요.'},
+        {n:'카나리아 해류',x:0.86,l:28,t:'아프리카 북서쪽 해안을 따라 남쪽(저위도)으로 흐르는 <b>한류</b>. 넓고 느리게(초속 약 0.1~0.3 m) 흘러요.'},ACC]}};
+  let OC=OCEANS.pac,REAL=OC.real;
+  function setOcean(key){OC=OCEANS[key];REAL=OC.real;buoys.length=0;realNow=null;
+    document.querySelectorAll('[data-ocean]').forEach(b=>b.classList.toggle('on',b.dataset.ocean===key));
+    document.getElementById('ocName').textContent=OC.name+' 모형';document.getElementById('ocMid').textContent=OC.mid;
+    c.setAttribute('aria-label',OC.name+' 모형의 바람 띠와 표층 해류, 표류 부이');
+    document.querySelectorAll('[data-real]').forEach(b=>{b.textContent=OC.btn[+b.dataset.real];b.classList.remove('on');});
+    document.getElementById('realOut').innerHTML='버튼을 누르면 그 해류의 위치와 실제 정보를 보여 줘요.';}
+  document.querySelectorAll('[data-ocean]').forEach(b=>b.onclick=()=>{if(OC!==OCEANS[b.dataset.ocean]){setOcean(b.dataset.ocean);SIM.toast(OC.name+' 모형으로 바꿨어요','info');}});
   document.querySelectorAll('[data-real]').forEach(b=>b.onclick=()=>{const k=+b.dataset.real,d=REAL[k];realSeen.add(k);realNow=k;
     document.querySelectorAll('[data-real]').forEach(x=>x.classList.toggle('on',x===b));
     document.getElementById('realOut').innerHTML='<b>'+d.n+'</b> · '+d.t;});
@@ -417,7 +443,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     if(showW){const band=(l0,l1,dir,name,col)=>{const y0=Y(l0),y1=Y(l1);g.fillStyle=col;g.fillRect(0,y0,86,y1-y0);g.fillStyle='#fff';g.font=SIM.font(16);g.textAlign='center';name.split(' ').forEach((w,i,a)=>g.fillText(w,43,(y0+y1)/2+6+(i-(a.length-1)/2)*20));
         g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;for(let i=0;i<5;i++){const x=OX0+((tm/20*ws*dir+i*170)%850+850)%850,y=(y0+y1)/2+((i%2)?14:-14);g.beginPath();g.moveTo(x,y);g.lineTo(x+40*dir,y);g.stroke();g.beginPath();g.moveTo(x+46*dir,y);g.lineTo(x+34*dir,y-6);g.lineTo(x+34*dir,y+6);g.closePath();g.fillStyle='rgba(255,255,255,.35)';g.fill();}};
       band(60,30,1,'편서풍','#7c3aed');band(30,0,-1,'북동 무역풍','#ea580c');band(0,-30,-1,'남동 무역풍','#ea580c');band(-30,-60,1,'편서풍','#7c3aed');}
-    P.forEach(p=>{const [u,v]=vel(p.x,p.lat);const dx=u*0.33*ws,dl=v*150*ws;p.x+=dx*dt;p.lat+=dl*dt;p.age++;p.tr.push([PX(p.x),Y(p.lat)]);if(p.tr.length>22)p.tr.shift();
+    if(showF)P.forEach(p=>{const [u,v]=vel(p.x,p.lat);const dx=u*0.33*ws,dl=v*150*ws;p.x+=dx*dt;p.lat+=dl*dt;p.age++;p.tr.push([PX(p.x),Y(p.lat)]);if(p.tr.length>22)p.tr.shift();
       if(p.x<0.003||p.x>0.997||p.lat>62||p.lat<-61||p.age>p.life){spawn(p);return;}
       const vx=dx*850,vy=dl*4.4,sp=Math.hypot(vx,vy)+1e-6;let col='rgba(226,232,240,.85)';
       if(showC){const pole=(p.lat>=0?vy:-vy)/sp;if(pole>0.45)col='#f87171';else if(pole<-0.45)col='#60a5fa';}
@@ -429,24 +455,27 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
         if(b.x<0.15&&b.lat>20&&b.lat<40)flags.kuro=true;if(b.x>0.82&&b.lat>-35&&b.lat<-10)flags.peru=true;
         const q=[PX(b.x),Y(b.lat)],L=b.tr[b.tr.length-1];if(!L||Math.hypot(L[0]-q[0],L[1]-q[1])>3)b.tr.push(q);if(b.tr.length>900)b.tr.shift();}
       g.strokeStyle=b.col;g.lineWidth=3;g.beginPath();let m=true;b.tr.forEach(q=>{if(!q){m=true;return;}m?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);m=false;});g.stroke();
+      // 경로 위 화살표: 부이가 흘러간 방향 = 순환의 방향
+      g.fillStyle=b.col;let acc=0;for(let i=1;i<b.tr.length;i++){const A=b.tr[i-1],Bq=b.tr[i];if(!A||!Bq)continue;acc+=Math.hypot(Bq[0]-A[0],Bq[1]-A[1]);
+        if(acc>=70){acc=0;const an=Math.atan2(Bq[1]-A[1],Bq[0]-A[0]);g.save();g.translate(Bq[0],Bq[1]);g.rotate(an);g.beginPath();g.moveTo(9,0);g.lineTo(-7,-8);g.lineTo(-7,8);g.closePath();g.fill();g.restore();}}
       const x=PX(b.x),y=Y(b.lat);g.fillStyle=b.col;g.strokeStyle='#0f172a';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(x-1,y-24,2,16);});
     if(showN){g.font=SIM.font(19);g.textAlign='center';const lab=(t,x,l,col)=>{g.fillStyle='rgba(15,23,42,.7)';const w=g.measureText(t).width+14;g.fillRect(PX(x)-w/2,Y(l)-17,w,26);g.fillStyle=col;g.fillText(t,PX(x),Y(l)+3);};
-      lab('북태평양 해류 →',0.5,50,'#fff');lab('← 북적도 해류',0.5,11,'#fff');lab('쿠로시오 해류 ↑',0.09,30,'#fca5a5');lab('캘리포니아 해류 ↓',0.86,32,'#93c5fd');
-      lab('← 남적도 해류',0.5,-9,'#fff');lab('동오스트레일리아 해류 ↓',0.13,-28,'#fca5a5');lab('페루 해류 ↑',0.88,-28,'#93c5fd');lab('남극 순환류 →',0.5,-56,'#fff');}
+      OC.labs.forEach(a=>lab(...a));}
+    if(!showF&&!buoys.length){g.fillStyle='rgba(15,23,42,.75)';g.beginPath();g.roundRect(PX(0.5)-250,Y(18)-30,500,56,14);g.fill();g.fillStyle='#fde68a';g.font=SIM.font(24);g.textAlign='center';g.fillText('👆 바다를 눌러 표류 부이를 띄워 보세요',PX(0.5),Y(18)+6);}
     if(realNow!==null){const d=REAL[realNow];g.strokeStyle='#facc15';g.lineWidth=4;g.beginPath();g.arc(PX(d.x),Y(d.l),46+6*Math.sin(tm/150),0,7);g.stroke();}
-    g.fillStyle='#e2e8f0';g.font=SIM.font(18);g.textAlign='center';g.save();g.translate(OX0-30,Y(15));g.rotate(-Math.PI/2);g.fillText('아시아 (서쪽)',0,0);g.restore();g.save();g.translate(OX1+30,Y(15));g.rotate(Math.PI/2);g.fillText('아메리카 (동쪽)',0,0);g.restore();
+    g.fillStyle='#e2e8f0';g.font=SIM.font(18);g.textAlign='center';g.save();g.translate(OX0-30,Y(15));g.rotate(-Math.PI/2);g.fillText(OC.west,0,0);g.restore();g.save();g.translate(OX1+30,Y(15));g.rotate(Math.PI/2);g.fillText(OC.east,0,0);g.restore();
   });
 
   SIM.tabs();
   SIM.predict({el:'#predictBox',
-    q:'북태평양에서는 무역풍(동→서)과 편서풍(서→동)이 불어요. 이 바람이 만드는 <b>북태평양 아열대 순환</b>은 어느 방향으로 돌까요?',
+    q:'북태평양·북대서양 같은 북반구 대양에서는 무역풍(동→서)과 편서풍(서→동)이 불어요. 이 바람이 만드는 <b>북반구 아열대 순환</b>은 어느 방향으로 돌까요?',
     options:['시계 방향','시계 반대 방향','순환하지 않는다'],answer:0,
     why:'저위도에서는 무역풍에 밀려 서쪽으로, 중위도에서는 편서풍에 밀려 동쪽으로 흐르고, 양쪽 대륙에 막혀 남북으로 돌아요. 그래서 북반구 아열대 순환은 <b>시계 방향</b>, 남반구는 <b>시계 반대 방향</b>으로 돌아요.',
-    setup:()=>{setWs(1);run=0;},
-    reached:()=>run>5});
+    setup:()=>{setWs(1);run=0;buoys.length=0;},
+    reached:()=>buoys.some(b=>b.lat>0&&b.tr.length>150)});
   SIM.missions({el:'#missionBox',items:[
-    {t:'표류 부이를 띄워 <b>쿠로시오 해류</b>(북위 20~40°, 서쪽 끝)를 타고 북쪽으로 가게 해 보세요.',hint:'북적도 해류 근처에 띄우면 서쪽으로 흘러가요',test:()=>flags.kuro},
-    {t:'남반구에 부이를 띄워 <b>페루 해류</b>(남위 10~35°, 동쪽 끝)를 지나가게 해 보세요.',hint:'남반구 편서풍 띠에 띄워 봐요',test:()=>flags.peru},
+    {t:'표류 부이를 띄워 서쪽 끝 난류(<b>쿠로시오 해류·멕시코 만류</b>, 북위 20~40°)를 타고 북쪽으로 가게 해 보세요.',hint:'북적도 해류 근처에 띄우면 서쪽으로 흘러가요',test:()=>flags.kuro},
+    {t:'남반구에 부이를 띄워 동쪽 끝 한류(<b>페루 해류·벵겔라 해류</b>, 남위 10~35°)를 지나가게 해 보세요.',hint:'남반구 편서풍 띠에 띄워 봐요',test:()=>flags.peru},
     {t:'부이를 <b>남극 순환류</b>에 띄워 서쪽 끝에서 동쪽 끝까지 실어 보내 보세요.',hint:'남위 55° 아래, 왼쪽에 띄워요',test:()=>flags.acc},
     {t:'<b>실제 해류 4가지</b>의 정보를 모두 확인해 보세요.',hint:'② 실험 탭 아래쪽 버튼',test:()=>realSeen.size>=4},
   ]});

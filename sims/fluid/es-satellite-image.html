@@ -131,10 +131,12 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 
   #oM { font-size: 22px; }
   .card { font-size: 20px; }
-  .card .row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
-  .card .row b { width: 34px; font-size: 24px; color: #b45309; }
-  .card .sim-btn { font-size: 18px; padding: 4px 9px; }
-  .card .mk { width: 30px; font-size: 22px; }
+  .cardt { width: 100%; border-collapse: collapse; }
+  .cardt th { font-size: 18px; color: #475569; font-weight: bold; padding: 0 2px 4px; }
+  .cardt td { padding: 3px 2px; text-align: center; white-space: nowrap; }
+  .cardt td b { font-size: 24px; color: #b45309; }
+  .card .sim-btn { font-size: 17px; padding: 3px 8px; margin: 0 1px; }
+  .card .mk { width: 28px; font-size: 22px; }
   #probe { font-size: 21px; }
 
 </style>
@@ -166,7 +168,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 </div>
 <div class="slide sim-slide active" id="slideMain">
   <div class="ppt-title"><span class="sim-tag">시뮬레이션</span>위성 영상 판독 연습</div>
-  <div class="ppt-subtitle">영상 종류와 낮·밤을 바꾸고, 영상을 눌러 밝기를 재며 <span class="or">구름 ①~④</span>의 정체를 맞혀 봐요.</div>
+  <div class="ppt-subtitle">영상 종류와 낮·밤을 바꾸고, 영상을 눌러 밝기를 재며 <span class="or">구름 ①~④</span>의 높이·두께·온도를 판독해 봐요.</div>
   <div class="sim-wrap">
     <div class="sim-stage"><canvas id="cM" width="1060" height="610" role="img" aria-label="가상의 위성 영상과 구름 ①~④"></canvas><div class="sim-hint" style="left:auto;right:20px;top:auto;bottom:16px">영상을 누르면 그 지점의 값을 재요</div></div>
     <div class="sim-panel" style="gap:10px">
@@ -368,20 +370,45 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 (function(){
   const c=document.getElementById('cM'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;let mode='vis',day=true,ans=false,mk=null;
   const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d',{willReadFrequently:true});
-  const r=SIM.rng(21);
   const objs=[{x:300,y:230,r:85,k:'cb',n:'①'},{x:690,y:420,r:150,k:'st',n:'②'},{x:780,y:160,r:120,k:'ci',n:'③'},{x:240,y:470,r:60,k:'clear',n:'④'}];
-  const puffs=objs.map(ob=>{const a=[];if(ob.k==='clear')return a;const n=ob.k==='cb'?26:ob.k==='st'?40:30;for(let i=0;i<n;i++)a.push([ob.x+(r()-0.5)*ob.r*(ob.k==='ci'?2.2:1.6),ob.y+(r()-0.5)*ob.r*(ob.k==='st'?0.7:ob.k==='ci'?0.5:1.1),ob.r*(0.25+r()*0.35)]);return a;});
-  const VAL={vis:{cb:1,st:0.72,ci:0.38,sea:0.06,land:0.22},ir:{cb:1,st:0.25,ci:0.88,sea:0.12,land:0.18},wv:{cb:1,st:-1,ci:0.8}};
-  const NAME={cb:'적란운',st:'층운',ci:'권운',clear:'맑음'};
-  function render(){
-    o.fillStyle='#000';o.fillRect(0,0,W,H);
-    if(mode==='wv'){const gr=o.createLinearGradient(0,0,W,H);gr.addColorStop(0,'rgb(150,150,150)');gr.addColorStop(.45,'rgb(170,170,170)');gr.addColorStop(.55,'rgb(40,40,40)');gr.addColorStop(1,'rgb(60,60,60)');o.fillStyle=gr;o.fillRect(0,0,W,H);}
-    else{const v=mode==='vis'?(day?1:0):1,vs=VAL[mode];
-      o.fillStyle='rgb('+Array(3).fill(Math.round(255*vs.sea*v)).join(',')+')';o.fillRect(0,0,W,H);
-      o.fillStyle='rgb('+Array(3).fill(Math.round(255*vs.land*v)).join(',')+')';o.beginPath();o.moveTo(0,0);o.lineTo(520,0);o.quadraticCurveTo(470,200,560,330);o.quadraticCurveTo(480,450,520,610);o.lineTo(0,610);o.fill();}
-    objs.forEach((ob,k)=>{if(ob.k==='clear')return;const vs=VAL[mode][ob.k];if(vs<0)return;const v=(mode==='vis'&&!day)?0:vs,col=Math.round(255*v);
-      puffs[k].forEach(([x,y,rr])=>{const gr=o.createRadialGradient(x,y,rr*0.2,x,y,rr);gr.addColorStop(0,'rgba('+col+','+col+','+col+','+(ob.k==='ci'?0.75:0.95)+')');gr.addColorStop(1,'rgba('+col+','+col+','+col+',0)');o.fillStyle=gr;o.beginPath();o.arc(x,y,rr,0,7);o.fill();});});}
-  const EXP={vis:'<h4>가시 영상</h4><div>햇빛을 <b>반사</b>하는 정도. 두꺼운 구름일수록 밝아요.</div>',ir:'<h4>적외 영상</h4><div>구름 꼭대기 <b>온도가 낮을수록</b>(높은 구름) 밝아요. 밤에도 관측 가능!</div>',wv:'<h4>수증기 영상</h4><div>대기 중·상층의 <b>수증기가 많을수록</b> 밝아요. 낮은 구름은 잘 안 보여요.</div>'};
+  // ---- 실제 위성 영상처럼 보이도록 잡음(fbm)으로 땅·바다·구름의 결을 미리 만들어 둠 ----
+  const hash=(i,j,s)=>{let h=(Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
+  const vn=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hash(i,j,s),b=hash(i+1,j,s),c2=hash(i,j+1,s),d=hash(i+1,j+1,s);return a+(b-a)*u+(c2-a)*v+(a-b-c2+d)*u*v;};
+  const fbm=(x,y,oc,s)=>{let t=0,a=0.5,n=0;for(let k=0;k<oc;k++){t+=a*vn(x,y,s+k);n+=a;a*=0.5;x*=2.03;y*=2.03;}return t/n;};
+  const sm=(e0,e1,x)=>{const t=SIM.clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};
+  const N=W*H,F={land:new Uint8Array(N),nA:new Float32Array(N),nB:new Float32Array(N),wv:new Float32Array(N),cb:new Float32Array(N),cbT:new Float32Array(N),st:new Float32Array(N),stT:new Float32Array(N),ci:new Float32Array(N),ciF:new Float32Array(N)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x,a=fbm(x/140,y/140,5,1),b=fbm(x/26,y/26,4,7);F.nA[p]=a;F.nB[p]=b;
+    F.land[p]=x<470+45*Math.sin(y/95)+170*(a-0.5)?1:0;
+    F.wv[p]=SIM.clamp(0.66-0.5*(x/W*0.6+y/H*0.4)+0.5*(fbm(x/230,y/160,4,20)-0.5)+0.08*(b-0.5),0.05,0.95);
+    // ① 적란운: 둥글고 단단한 몸통 + 바람에 밀려 동쪽으로 퍼진 모루
+    {const dx=x-300,dy=y-230;if(Math.abs(dx)<300&&Math.abs(dy)<160){const d=Math.hypot(dx,dy),e=85*(0.85+0.9*(a-0.5)+0.35*(b-0.5)),core=sm(e,e*0.55,d);
+      const fib=fbm((dx*0.95+dy*0.3)/120,(dy*0.95-dx*0.3)/14,4,31),an=sm(1.05,0.55,Math.hypot((dx-80)/(190*(0.85+0.3*fib)),dy/(70*(0.8+0.4*fib))))*(dx>-30?1:0);
+      F.cb[p]=Math.max(core,an*0.9);F.cbT[p]=core;}}
+    // ② 낮고 두꺼운 구름: 넓게 깔린 판 + 작은 세포 무늬
+    {const dx=x-690,dy=y-420;if(Math.abs(dx)<300&&Math.abs(dy)<180){const q=0.8+0.9*(a-0.5)+0.3*(b-0.5);F.st[p]=sm(1,0.8,Math.hypot(dx/(240*q),dy/(120*q)));F.stT[p]=fbm(x/11,y/11,3,40);}}
+    // ③ 높고 얇은 구름: 바람 방향으로 길게 늘어진 섬유 모양
+    {const dx=x-780,dy=y-160;if(Math.abs(dx)<300&&Math.abs(dy)<170){const cs=Math.cos(0.35),sn=Math.sin(0.35),u=dx*cs-dy*sn,v=dx*sn+dy*cs;
+      F.ci[p]=sm(1,0.45,Math.hypot(u/(270*(0.7+0.6*a)),v/(95*(0.8+0.5*b))));F.ciF[p]=sm(0.36,0.74,fbm(u/130+2*a,(v+60*(a-0.5)+18*Math.sin(u/90))/17,4,50));}}}
+  // 해안선 (영상 위에 노란 선으로 겹쳐 그림 · 밝기 측정에는 영향 없음)
+  const coast=document.createElement('canvas');coast.width=W;coast.height=H;{const cg=coast.getContext('2d'),im=cg.createImageData(W,H);
+    for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const p=y*W+x;if(F.land[p]!==F.land[p+1]||F.land[p]!==F.land[p+W]){const q=p*4;im.data[q]=250;im.data[q+1]=204;im.data[q+2]=21;im.data[q+3]=200;}}cg.putImageData(im,0,0);}
+  const img=o.createImageData(W,H);
+  function render(){const D=img.data,dark=mode==='vis'&&!day;
+    for(let p=0;p<N;p++){const a=F.nA[p],b=F.nB[p];let v;
+      if(mode==='vis'){v=F.land[p]?0.13+0.16*a+0.06*b:0.05+0.02*b;
+        const s=F.st[p];v+=(0.6+0.22*F.stT[p]-v)*s;
+        const k=F.cb[p];v+=(0.82+0.18*b*(0.4+F.cbT[p])-v)*k;
+        const ci=F.ci[p]*(0.2+0.45*F.ciF[p]);v+=(0.72-v)*ci;
+        if(dark)v=0.01*b;}
+      else if(mode==='ir'){v=F.land[p]?0.16+0.05*a:0.12+0.01*b;
+        v+=(0.24+0.05*F.stT[p]-v)*F.st[p];
+        v+=(0.8+0.2*F.cbT[p]+0.04*(b-0.5)-v)*F.cb[p];
+        const ci=F.ci[p]*(0.55+0.4*F.ciF[p]);v+=(0.9-v)*ci;}
+      else{v=F.wv[p];v+=(0.97-v)*F.cb[p];v+=(0.82-v)*F.ci[p]*(0.5+0.4*F.ciF[p]);}
+      const g8=Math.round(SIM.clamp(v,0,1)*255),q=p*4;D[q]=D[q+1]=D[q+2]=g8;D[q+3]=255;}
+    o.putImageData(img,0,0);}
+  const CH={vis:'가시 채널 (0.64 μm)',ir:'적외 채널 (10.5 μm)',wv:'수증기 채널 (6.2 μm)'};
+  const EXP={vis:'<h4>가시 영상</h4><div>햇빛을 <b>반사</b>하는 정도. 구름이 <b>두꺼울수록</b> 밝아요.</div>',ir:'<h4>적외 영상</h4><div>구름 <b>최상부의 온도가 낮을수록</b>(= 최상부가 높을수록) 밝아요. 밤에도 관측 가능!</div>',wv:'<h4>수증기 영상</h4><div>대기 중·상층의 <b>수증기가 많을수록</b> 밝아요. 최상부가 낮은 구름은 잘 안 보여요.</div>'};
   function out(){document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
     document.getElementById('oM').innerHTML=EXP[mode]+(mode==='vis'&&!day?'<div class="or" style="margin-top:4px"><b>밤</b>에는 반사되는 햇빛이 없어 가시 영상으로 관측할 수 없어요!</div>':'');render();}
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;out();});
@@ -393,33 +420,49 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     const v=o.getImageData(x,y,1,1).data[0]/255;mk={x,y};
     const ob=objs.find(q=>Math.hypot(q.x-x,q.y-y)<(q.k==='clear'?60:q.r*0.7));if(ob)probed.add(mode+':'+ob.k+(day?'':':n'));
     let t;if(mode==='vis')t=day?'반사율 약 <b>'+Math.round(v*90)+' %</b>':'밤이라 반사된 햇빛이 <b>없어요</b> (0 %)';
-    else if(mode==='ir'){const T=Math.round(25-v*100);if(T<coldest)coldest=T;t='밝기 온도 약 <b>'+T+' ℃</b> '+(T<-40?'(아주 높은 구름 꼭대기)':T<5?'(구름 꼭대기)':'(지표·해수면)');}
+    else if(mode==='ir'){const T=Math.round(25-v*100);if(T<coldest)coldest=T;t='밝기 온도 약 <b>'+T+' ℃</b> '+(T<-40?'(최상부가 아주 높은 구름)':T<5?'(최상부가 낮은 구름)':'(지표·해수면)');}
     else t='상층 수증기 '+(v>0.6?'<b>많음</b>':v>0.35?'<b>보통</b>':'<b>적음</b> (건조)');
     document.getElementById('probe').innerHTML=(ob?'<b style="color:#b45309">'+ob.n+'</b> ':'')+'밝기 '+Math.round(v*255)+' · '+t;});
-  // 판독 카드
-  const pick=[null,null,null,null],ok=[false,false,false,false];
-  const HINT={cb:'세 영상 모두에서 어떻게 보이나요? 어디서나 아주 밝다면?',st:'가시 영상과 적외 영상의 밝기를 비교해 보세요.',ci:'가시 영상에서는 흐릿한데 적외 영상에서는?',clear:'어떤 영상에서도 구름이 보이나요?'};
-  document.getElementById('rows').innerHTML=objs.map((ob,i)=>'<div class="row"><b>'+ob.n+'</b>'+['cb','st','ci','clear'].map(k=>'<button class="sim-btn" data-i="'+i+'" data-k="'+k+'" type="button">'+NAME[k]+'</button>').join('')+'<span class="mk" id="mk'+i+'"></span></div>').join('');
-  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pick[i]=b.dataset.k;document.querySelectorAll('[data-i="'+i+'"]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('mk'+i).textContent='';});
-  document.getElementById('bChk').onclick=()=>{if(pick.includes(null)){SIM.toast('네 개 모두 골라 주세요','warn');return;}
-    const msg=[];objs.forEach((ob,i)=>{ok[i]=pick[i]===ob.k;document.getElementById('mk'+i).textContent=ok[i]?'✔':'✘';document.getElementById('mk'+i).style.color=ok[i]?'#16a34a':'#dc2626';if(!ok[i])msg.push(ob.n+' '+HINT[ob.k]);});
-    ans=ok.every(Boolean);document.getElementById('fb').innerHTML=ans?'<b style="color:#16a34a">모두 정답!</b> 영상 위에 이름을 표시했어요.':msg.join('<br>');};
-  SIM.loop('slideMain',()=>{S.begin();g.drawImage(off,0,0,W,H);g.font=SIM.font(30);g.textAlign='center';
+  // 판독 카드: 구름 이름 대신 '최상부 높이·두께·최상부 온도'를 비교해 판독
+  const NAME={cb:'높고 두꺼운 구름 (적란운)',st:'낮고 두꺼운 구름 (층운·층적운 등)',ci:'높고 얇은 구름 (권운 등)',clear:'맑음'};
+  const PROPS=[['h','최상부 높이',['높음','낮음']],['d','두께',['두꺼움','얇음']],['T','최상부 온도',['낮음','높음']]];
+  const KEY={cb:{h:0,d:0,T:0},st:{h:1,d:0,T:1},ci:{h:0,d:1,T:0}};
+  const HINT={h:'적외 영상에서 밝을수록 구름 최상부가 높아요.',d:'가시 영상에서 밝을수록 두꺼운 구름이에요.',T:'최상부가 높을수록 온도가 낮아요. 적외 영상에서 직접 재어 보세요.'};
+  const pick=objs.map(ob=>ob.k==='clear'?{c:null}:{h:null,d:null,T:null});
+  const btn=(i,p,v,t)=>'<button class="sim-btn" data-i="'+i+'" data-p="'+p+'" data-v="'+v+'" type="button">'+t+'</button>';
+  document.getElementById('rows').innerHTML='<table class="cardt"><tr><th></th>'+PROPS.map(q=>'<th>'+q[1]+'</th>').join('')+'<th></th></tr>'+
+    objs.map((ob,i)=>'<tr><td><b>'+ob.n+'</b></td>'+(ob.k==='clear'?'<td colspan="3" style="text-align:left">구름이 '+btn(i,'c',0,'있음')+btn(i,'c',1,'없음')+'</td>':PROPS.map(([p,,o2])=>'<td>'+btn(i,p,0,o2[0])+btn(i,p,1,o2[1])+'</td>').join(''))+'<td class="mk" id="mk'+i+'"></td></tr>').join('')+'</table>';
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,p=b.dataset.p;pick[i][p]=+b.dataset.v;
+    document.querySelectorAll('[data-i="'+i+'"][data-p="'+p+'"]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('mk'+i).textContent='';});
+  document.getElementById('bChk').onclick=()=>{if(pick.some(q=>Object.values(q).includes(null))){SIM.toast('모든 칸을 골라 주세요','warn');return;}
+    const msg=[];objs.forEach((ob,i)=>{let good,bad=[];
+      if(ob.k==='clear'){good=pick[i].c===1;if(!good)bad.push('어떤 영상에서도 구름이 보이나요?');}
+      else{PROPS.forEach(([p,lb])=>{if(pick[i][p]!==KEY[ob.k][p])bad.push(lb+': '+HINT[p]);});good=!bad.length;}
+      const m=document.getElementById('mk'+i);m.textContent=good?'✔':'✘';m.style.color=good?'#16a34a':'#dc2626';if(!good)msg.push('<b>'+ob.n+'</b> '+bad.join(' / '));});
+    ans=!msg.length;document.getElementById('fb').innerHTML=ans?'<b style="color:#16a34a">모두 정답!</b> 영상 위에 구름의 특징을 표시했어요.':msg.join('<br>');};
+  SIM.loop('slideMain',()=>{S.begin();g.drawImage(off,0,0,W,H);
+    // 위경도선·해안선 (실제 위성 영상처럼)
+    g.globalAlpha=0.75;g.drawImage(coast,0,0,W,H);g.globalAlpha=1;
+    g.strokeStyle='rgba(250,204,21,.28)';g.lineWidth=1;g.setLineDash([4,4]);g.font=SIM.font(14,false);g.fillStyle='rgba(250,204,21,.7)';g.textAlign='left';
+    for(let i=0;i<5;i++){const x=80+i*230;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.fillText((120+i*5)+'°E',x+4,H-8);}
+    for(let i=0;i<4;i++){const y=90+i*150;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText((45-i*5)+'°N',4,y-4);}g.setLineDash([]);
+    g.font=SIM.font(30);g.textAlign='center';
     objs.forEach(ob=>{g.fillStyle='#facc15';g.strokeStyle='#000';g.lineWidth=5;const y=ob.k==='clear'?ob.y:ob.y-ob.r*0.2;g.strokeText(ob.n,ob.x,y);g.fillText(ob.n,ob.x,y);
       if(ans){g.font=SIM.font(22);g.strokeText(NAME[ob.k],ob.x,y+30);g.fillText(NAME[ob.k],ob.x,y+30);g.font=SIM.font(30);}});
-    g.fillStyle='#facc15';g.font=SIM.font(22);g.textAlign='left';g.fillText({vis:'가시 영상',ir:'적외 영상',wv:'수증기 영상'}[mode]+(mode==='vis'&&!day?' (밤)':''),16,32);
+    g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,W,40);g.fillStyle='#facc15';g.font=SIM.font(22);g.textAlign='left';g.fillText('가상 정지 기상 위성 · '+CH[mode]+(mode==='vis'&&!day?' (밤)':''),16,28);
+    g.textAlign='right';g.fillStyle='#e2e8f0';g.font=SIM.font(18,false);g.fillText(day?'03:00 UTC (낮)':'15:00 UTC (밤)',W-16,27);
     if(mode==='wv'){g.fillStyle='#e2e8f0';g.font=SIM.font(20);g.fillText('습윤한 지역 (밝음)',40,120);g.fillText('건조한 지역 (어두움)',720,560);}
     if(mk){g.strokeStyle='#22d3ee';g.lineWidth=3;g.beginPath();g.arc(mk.x,mk.y,14,0,7);g.moveTo(mk.x-22,mk.y);g.lineTo(mk.x+22,mk.y);g.moveTo(mk.x,mk.y-22);g.lineTo(mk.x,mk.y+22);g.stroke();}});
 
   SIM.tabs();
   SIM.predict({el:'#predictBox',
-    q:'<b>가시 영상에서는 밝은데, 적외 영상에서는 어둡게</b> 보이는 구름은 무엇일까요?',
-    options:['적란운','층운 (낮은 구름)','권운 (높은 구름)'],answer:1,
-    why:'층운은 두꺼워 햇빛을 많이 반사하므로 가시 영상에서 밝아요. 하지만 <b>고도가 낮아 꼭대기 온도가 높으므로</b> 적외 영상에서는 어둡게 보여요. 권운은 그 반대예요.',
+    q:'<b>가시 영상에서는 밝은데, 적외 영상에서는 어둡게</b> 보이는 구름은 어떤 구름일까요?',
+    options:['최상부가 높고 두꺼운 구름','최상부가 낮고 두꺼운 구름','최상부가 높고 얇은 구름'],answer:1,
+    why:'가시 영상에서 밝다는 것은 <b>두꺼워서</b> 햇빛을 많이 반사한다는 뜻이에요. 적외 영상에서 어둡다는 것은 <b>최상부가 낮아 온도가 높다</b>는 뜻이에요(예: 층운·층적운). 최상부가 높고 얇은 구름(예: 권운)은 그 반대로 보여요.',
     setup:()=>{mode='vis';day=true;b1.textContent='☀ 낮';b1.classList.add('on');out();},
     reached:()=>mode==='ir'});
   SIM.missions({el:'#missionBox',items:[
-    {t:'판독 카드에서 ①~④의 정체를 <b>모두 맞혀</b> 보세요.',hint:'틀리면 ✘ 아래 힌트를 보세요',test:()=>ans},
+    {t:'판독 카드에서 ①~④의 <b>최상부 높이·두께·최상부 온도</b>를 모두 맞혀 보세요.',hint:'틀리면 ✘ 아래 힌트를 보세요',test:()=>ans},
     {t:'<b>밤</b>에도 구름을 볼 수 있는 영상으로 바꿔 보세요.',hint:'🌙 밤으로 바꾼 뒤 영상 종류를 골라요',test:()=>!day&&mode!=='vis'},
     {t:'적외 영상을 눌러 밝기 온도가 <b>−60 ℃ 이하</b>인 곳(가장 높은 구름 꼭대기)을 찾아보세요.',test:()=>coldest<=-60},
     {t:'가시 영상에서 <b>②와 ③의 반사율</b>을 모두 재어 비교해 보세요.',hint:'낮의 가시 영상에서 각 구름을 눌러요',test:()=>probed.has('vis:st')&&probed.has('vis:ci')},

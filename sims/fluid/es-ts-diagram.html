@@ -129,6 +129,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
 </style>
 <style>
 
+  .sim-hint { font-size: 32px; font-weight: bold; padding: 8px 20px; }
   #oD { font-size: 23px; }
   #oD .sim-table { font-size: 21px; }
   #realBox .sim-btn, .pair .sim-btn { font-size: 22px; padding: 6px 13px; }
@@ -164,7 +165,7 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
   <div class="ppt-title"><span class="sim-tag">시뮬레이션</span>T-S도 탐험: 두 해수가 만나면?</div>
   <div class="ppt-subtitle">점을 끌어 수온·염분을 바꾸고, <span class="or">두 해수를 만나게</span> 해 봐요.</div>
   <div class="sim-wrap">
-    <div class="sim-stage light"><canvas id="cD" width="1060" height="610" style="cursor:grab" role="img" aria-label="T-S도의 두 해수 점과 두 해수가 만나는 수조"></canvas><div class="sim-hint">● 해수 1, ● 해수 2 를 끌어 옮겨요</div></div>
+    <div class="sim-stage light"><canvas id="cD" width="1060" height="610" style="cursor:grab" role="img" aria-label="T-S도의 두 해수 점과 두 해수가 만나는 수조"></canvas><div class="sim-hint"><b style="color:#ea580c">●</b> 해수 1, <b style="color:#2563eb">●</b> 해수 2 를 끌어 옮겨요</div></div>
     <div class="sim-panel">
       <div class="sim-tabs">
         <button class="sim-tab on" data-tab="predict">① 예측</button>
@@ -372,20 +373,57 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   const rho=(S,T)=>(rw(T)+S*(0.824493-4.0899e-3*T+7.6438e-5*T*T-8.2467e-7*T**3+5.3875e-9*T**4)+S**1.5*(-5.72466e-3+1.0227e-4*T-1.6546e-6*T*T)+4.8314e-4*S*S)/1000;
   const L=90,R=640,T0=40,B=540,S0=33.5,S1=36.5,TT0=0,TT1=20;
   const X=s=>L+(s-S0)/(S1-S0)*(R-L),Y=t=>B-(t-TT0)/(TT1-TT0)*(B-T0),iX=x=>S0+(x-L)/(R-L)*(S1-S0),iY=y=>TT0+(B-y)/(B-T0)*(TT1-TT0);
-  const PRE={A:[34.1,5],B:[35.4,12],C:[35.4,5]};
-  let P=[{s:34.1,t:5,n:'A'},{s:35.4,t:12,n:'B'}],drag=-1,mix=0,mixing=false,realNext=0;const realSeen=new Set();
+  const PRE={A:[34.1,5],B:[35.4,5],C:[35.4,12]};
+  let P=[{s:34.1,t:5,n:'A'},{s:35.4,t:5,n:'B'}],drag=-1,mix=0,mixing=false,realNext=0;const realSeen=new Set();
+  // 수조: 부시네스크 근사 격자 유체 (밀도 차 → 부력 → 흐름, 염분·수온 표지는 흐름 따라 이동)
+  const TX0=700,TX1=1030,TY0=120,TY1=520,NX=66,NY=80,NN=NX*NY,IX=(i,j)=>i+j*NX;
+  const u=new Float32Array(NN),v=new Float32Array(NN),cf=new Float32Array(NN),pr=new Float32Array(NN),u0=new Float32Array(NN),v0=new Float32Array(NN),ca=new Float32Array(NN),cb=new Float32Array(NN),dv=new Float32Array(NN);
+  let fresh=false,gate=0,simT=0;
+  const off=document.createElement('canvas');off.width=NX;off.height=NY;const og=off.getContext('2d'),img=og.createImageData(NX,NY);
+  function resetTank(){u.fill(0);v.fill(0);pr.fill(0);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)cf[IX(i,j)]=i<NX/2?1:0;fresh=true;gate=0;simT=0;}
+  function samp(f,x,y){x=SIM.clamp(x,0,NX-1.001);y=SIM.clamp(y,0,NY-1.001);const i=x|0,j=y|0,fx=x-i,fy=y-j,k=i+j*NX;return (f[k]*(1-fx)+f[k+1]*fx)*(1-fy)+(f[k+NX]*(1-fx)+f[k+NX+1]*fx)*fy;}
+  function walls(){for(let j=0;j<NY;j++){u[IX(0,j)]=0;u[IX(NX-1,j)]=0;}for(let i=0;i<NX;i++){v[IX(i,0)]=0;v[IX(i,NY-1)]=0;}
+    const jb=NY*(1-gate);for(let j=0;j<jb;j++){u[IX(NX/2-1,j)]=0;u[IX(NX/2,j)]=0;}}
+  function project(){
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j);dv[k]=0.5*((i<NX-1?u[k+1]:0)-(i>0?u[k-1]:0)+(j<NY-1?v[k+NX]:0)-(j>0?v[k-NX]:0));}
+    for(let it=0;it<30;it++)for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j);let s=0,n=0;
+      if(i>0){s+=pr[k-1];n++;}if(i<NX-1){s+=pr[k+1];n++;}if(j>0){s+=pr[k-NX];n++;}if(j<NY-1){s+=pr[k+NX];n++;}pr[k]=(s-dv[k])/n;}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j),p=pr[k];
+      u[k]-=0.5*((i<NX-1?pr[k+1]:p)-(i>0?pr[k-1]:p));v[k]-=0.5*((j<NY-1?pr[k+NX]:p)-(j>0?pr[k-NX]:p));}}
+  function stepTank(h){
+    fresh=false;simT+=h;gate=Math.min(1,gate+h/0.6);
+    const sm=same(),d=r1()-r2(),sg=Math.sign(d),str=SIM.clamp(Math.abs(d)/0.0008,0.35,1),G=14*str;
+    if(!sm)for(let k=0;k<NN;k++)v[k]+=h*G*sg*(cf[k]-0.5);   // 무거운 해수(해수 1이면 c=1)는 아래(+y)로
+    else if(simT<6&&Math.random()<0.2){   // 밀도가 같으면 작은 소용돌이(난류)로 서로 섞임
+      const cx=4+Math.random()*(NX-8),cy=4+Math.random()*(NY-8),w=(Math.random()<.5?-1:1)*3*(1-simT/6),R=7;
+      for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const dx=i-cx,dy=j-cy,f=Math.exp(-(dx*dx+dy*dy)/(R*R));if(f<0.01)continue;const k=IX(i,j);u[k]-=dy*w*f;v[k]+=dx*w*f;}}
+    u0.set(u);v0.set(v);
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j),x=i-h*u0[k],y=j-h*v0[k];u[k]=samp(u0,x,y)*0.995;v[k]=samp(v0,x,y)*0.995;}
+    walls();project();walls();
+    // 염분·수온 표지 이동 (MacCormack: 경계가 덜 번지게)
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j);ca[k]=samp(cf,i-h*u[k],j-h*v[k]);}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j);cb[k]=samp(ca,i+h*u[k],j+h*v[k]);}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=IX(i,j),x=SIM.clamp(i-h*u[k],0,NX-1.001),y=SIM.clamp(j-h*v[k],0,NY-1.001),q=(x|0)+(y|0)*NX;
+      const a=cf[q],b=cf[q+1],c=cf[q+NX],e=cf[q+NX+1];dv[k]=SIM.clamp(ca[k]+0.5*(cf[k]-cb[k]),Math.min(a,b,c,e),Math.max(a,b,c,e));}
+    cf.set(dv);
+    if(sm){let m=0;for(let k=0;k<NN;k++)m+=cf[k];m/=NN;const f=Math.min(1,h*0.5*mix);for(let k=0;k<NN;k++)cf[k]+=(m-cf[k])*f;}}
+  function drawTank(){   // c=1 해수 1(주황) · c=0 해수 2(파랑) · 그 사이는 섞인 물(보라)
+    const D=img.data,C1=[238,128,72],CM=[160,110,205],C2=[90,136,239];
+    for(let k=0;k<NN;k++){const c=cf[k],A=c>0.5?C1:CM,Bc=c>0.5?CM:C2,t=c>0.5?(c-0.5)*2:c*2,o=k*4;
+      D[o]=Bc[0]+(A[0]-Bc[0])*t;D[o+1]=Bc[1]+(A[1]-Bc[1])*t;D[o+2]=Bc[2]+(A[2]-Bc[2])*t;D[o+3]=255;}
+    og.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(off,TX0,TY0,TX1-TX0,TY1-TY0);}
   const levels=[];for(let v=1.0240;v<=1.02905;v+=0.0005)levels.push(+v.toFixed(4));
-  const NX=120,NY=120,grid=[];for(let j=0;j<=NY;j++){grid.push([]);for(let i=0;i<=NX;i++)grid[j].push(rho(S0+(S1-S0)*i/NX,TT0+(TT1-TT0)*j/NY));}
-  const segs=levels.map(lv=>{const o=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=grid[j][i],b=grid[j][i+1],cc=grid[j+1][i+1],d=grid[j+1][i];const pts=[];
+  const CNX=120,CNY=120,grid=[];for(let j=0;j<=CNY;j++){grid.push([]);for(let i=0;i<=CNX;i++)grid[j].push(rho(S0+(S1-S0)*i/CNX,TT0+(TT1-TT0)*j/CNY));}
+  const segs=levels.map(lv=>{const o=[];for(let j=0;j<CNY;j++)for(let i=0;i<CNX;i++){const a=grid[j][i],b=grid[j][i+1],cc=grid[j+1][i+1],d=grid[j+1][i];const pts=[];
     const e=(v1,v2,x1,y1,x2,y2)=>{if((v1-lv)*(v2-lv)<0){const f=(lv-v1)/(v2-v1);pts.push([x1+(x2-x1)*f,y1+(y2-y1)*f]);}};
     e(a,b,i,j,i+1,j);e(b,cc,i+1,j,i+1,j+1);e(cc,d,i+1,j+1,i,j+1);e(d,a,i,j+1,i,j);
-    if(pts.length>=2)o.push(pts.slice(0,2).map(p=>[X(S0+(S1-S0)*p[0]/NX),Y(TT0+(TT1-TT0)*p[1]/NY)]));}return o;});
+    if(pts.length>=2)o.push(pts.slice(0,2).map(p=>[X(S0+(S1-S0)*p[0]/CNX),Y(TT0+(TT1-TT0)*p[1]/CNY)]));}return o;});
   const r1=()=>rho(P[0].s,P[0].t),r2=()=>rho(P[1].s,P[1].t),same=()=>Math.abs(r2()-r1())<0.00015;
   function out(){const d=r2()-r1();
     const msg=same()?'두 해수의 밀도가 <b>같아요</b> → 만나면 <b class="or">쉽게 섞여요</b>.':'해수 '+(d>0?'2':'1')+'의 밀도가 커요 → 만나면 <b class="or">아래로 가라앉아</b> 층을 이뤄요.';
     document.getElementById('oD').innerHTML='<table class="sim-table"><tr><th></th><th>수온</th><th>염분</th><th>밀도 (g/cm³)</th></tr>'+P.map((p,k)=>'<tr><td><b style="color:'+(k?'#2563eb':'#ea580c')+'">해수 '+(k+1)+(p.n?' ('+p.n+')':'')+'</b></td><td>'+p.t.toFixed(1)+' ℃</td><td>'+p.s.toFixed(2)+'</td><td><b>'+rho(p.s,p.t).toFixed(4)+'</b></td></tr>').join('')+'</table><div style="margin-top:8px">'+msg+'</div>';}
   document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{const [a,bb]=b.dataset.pair.split('');P=[{s:PRE[a][0],t:PRE[a][1],n:a},{s:PRE[bb][0],t:PRE[bb][1],n:bb}];mix=0;mixing=false;document.querySelectorAll('[data-pair]').forEach(x=>x.classList.toggle('on',x===b));out();});
-  document.getElementById('bD').onclick=()=>{mix=0;mixing=true;};
+  document.getElementById('bD').onclick=()=>{resetTank();mix=0;mixing=true;};
   c.addEventListener('pointerdown',e=>{const p=ST.pt(e);P.forEach((q,k)=>{if(Math.hypot(X(q.s)-p.x,Y(q.t)-p.y)<26)drag=k;});if(drag>=0){c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';}});
   c.addEventListener('pointermove',e=>{if(drag<0)return;const p=ST.pt(e);P[drag].s=Math.max(S0,Math.min(S1,iX(p.x)));P[drag].t=Math.max(TT0,Math.min(TT1,iY(p.y)));P[drag].n='';mix=0;mixing=false;document.querySelectorAll('[data-pair]').forEach(x=>x.classList.remove('on'));out();});
   const up=()=>{drag=-1;c.style.cursor='grab';};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
@@ -398,7 +436,8 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     document.getElementById('realOut').innerHTML='해수 '+(k+1)+' ← <b>'+d.n+'</b> (약 '+d.t+' ℃, '+d.s+' psu, 밀도 '+rho(d.s,d.t).toFixed(4)+') · '+d.d;});
   out();
   SIM.loop('slideMain',(tm,dt)=>{
-    if(mixing)mix=Math.min(1,mix+dt*0.35);
+    if(mixing){mix=Math.min(1,mix+dt*0.14);const n=Math.max(1,Math.ceil(dt/0.017));for(let q=0;q<n;q++)stepTank(dt/n);}
+    else if(mix===0&&!fresh)resetTank();
     ST.begin();g.clearRect(0,0,W,H);
     g.strokeStyle='#e2e8f0';g.lineWidth=1;for(let s=33.5;s<=36.51;s+=0.5){g.beginPath();g.moveTo(X(s),T0);g.lineTo(X(s),B);g.stroke();}for(let t=0;t<=20;t+=5){g.beginPath();g.moveTo(L,Y(t));g.lineTo(R,Y(t));g.stroke();}
     g.strokeStyle='#1e40af';g.lineWidth=2;segs.forEach(ss=>{g.beginPath();ss.forEach(s=>{g.moveTo(s[0][0],s[0][1]);g.lineTo(s[1][0],s[1][1]);});g.stroke();});
@@ -407,29 +446,33 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     g.strokeStyle='#334155';g.lineWidth=3;g.strokeRect(L,T0,R-L,B-T0);
     g.fillStyle='#334155';g.font=SIM.font(17,false);g.textAlign='center';for(let s=33.5;s<=36.51;s+=0.5)g.fillText(s.toFixed(1),X(s),B+24);g.textAlign='right';for(let t=0;t<=20;t+=5)g.fillText(t,L-10,Y(t)+6);
     g.textAlign='center';g.font=SIM.font(20);g.fillText('염분 (psu)',(L+R)/2,B+54);g.save();g.translate(30,(T0+B)/2);g.rotate(-Math.PI/2);g.fillText('수온 (℃)',0,0);g.restore();
-    g.strokeStyle='rgba(234,88,12,.35)';g.lineWidth=14;g.beginPath();g.moveTo(X(34.2),Y(17));g.lineTo(X(35.6),Y(6));g.stroke();g.fillStyle='rgba(234,88,12,.6)';g.font=SIM.font(18);g.save();g.translate(X(34.95),Y(11.5));g.rotate(0.62);g.fillText('밀도 높아짐',0,-12);g.restore();
-    P.forEach((p,k)=>{g.fillStyle=k?'#2563eb':'#ea580c';g.beginPath();g.arc(X(p.s),Y(p.t),13,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fillStyle='#0f172a';g.font=SIM.font(20);g.textAlign=X(p.s)>R-160?'right':'left';g.fillText((p.n||('해수 '+(k+1))),X(p.s)+(X(p.s)>R-160?-16:16),Y(p.t)-12);});
+    // 밀도 증가 방향 화살표 (차갑고 짤수록 = 오른쪽 아래로)
+    {const ax0=X(34.15),ay0=Y(17.5),ax1=X(35.5),ay1=Y(7),an=Math.atan2(ay1-ay0,ax1-ax0),cs=Math.cos(an),sn=Math.sin(an),hl=36,bx=ax1-cs*hl,by=ay1-sn*hl;
+      g.strokeStyle=g.fillStyle='rgba(234,88,12,.4)';g.lineWidth=12;g.lineCap='butt';g.beginPath();g.moveTo(ax0,ay0);g.lineTo(bx,by);g.stroke();
+      g.beginPath();g.moveTo(ax1,ay1);g.lineTo(bx-sn*24,by+cs*24);g.lineTo(bx+sn*24,by-cs*24);g.closePath();g.fill();
+      g.fillStyle='rgba(194,65,12,.85)';g.font=SIM.font(20);g.textAlign='center';g.save();g.translate((ax0+bx)/2,(ay0+by)/2);g.rotate(an);g.fillText('밀도 높아짐',0,-18);g.restore();}
+    P.forEach((p,k)=>{const px=X(p.s),py=Y(p.t),col=k?'#2563eb':'#ea580c',rt=px>R-160,tx=px+(rt?-16:16);
+      g.strokeStyle=col;g.globalAlpha=.55;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(px,py);g.lineTo(px,B);g.moveTo(px,py);g.lineTo(L,py);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+      g.fillStyle=col;g.beginPath();g.arc(px,py,13,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+      g.textAlign=rt?'right':'left';g.fillStyle='#0f172a';g.font=SIM.font(20);g.fillText((p.n||('해수 '+(k+1))),tx,py-12);
+      g.fillStyle=col;g.font=SIM.font(17);g.fillText(p.t.toFixed(1)+' ℃, '+p.s.toFixed(2)+' psu',tx,py+30);});
     // 수조
-    const TX0=700,TX1=1030,TY0=120,TY1=520;g.fillStyle='#f8fafc';g.fillRect(TX0,TY0,TX1-TX0,TY1-TY0);
-    const sm=same(),c1='rgba(234,88,12,.75)',c2='rgba(37,99,235,.75)',mid=(TX0+TX1)/2,hh=TY1-TY0;
-    if(mix===0){g.fillStyle=c1;g.fillRect(TX0,TY0,mid-TX0,hh);g.fillStyle=c2;g.fillRect(mid,TY0,TX1-mid,hh);g.fillStyle='#334155';g.fillRect(mid-4,TY0-10,8,hh+10);}
-    else if(sm){const w=(TX1-TX0)*mix*0.5;g.fillStyle=c1;g.fillRect(TX0,TY0,mid-TX0,hh);g.fillStyle=c2;g.fillRect(mid,TY0,TX1-mid,hh);g.fillStyle='rgba(124,58,237,.75)';g.fillRect(mid-w,TY0,2*w,hh);}
-    else{const heavy=r2()>r1()?1:0,e=1-Math.pow(1-mix,2),Lr=(a,b)=>a+(b-a)*e,ym=TY0+hh/2;
-      g.fillStyle=heavy?c1:c2;g.fillRect(TX0,TY0,TX1-TX0,hh);g.fillStyle=heavy?c2:c1;g.beginPath();
-      if(heavy){g.moveTo(Lr(mid,TX0),Lr(TY0,ym));g.lineTo(TX1,Lr(TY0,ym));g.lineTo(TX1,TY1);g.lineTo(Lr(mid,TX0),TY1);}
-      else{g.moveTo(Lr(mid,TX1),Lr(TY0,ym));g.lineTo(TX0,Lr(TY0,ym));g.lineTo(TX0,TY1);g.lineTo(Lr(mid,TX1),TY1);}
-      g.closePath();g.fill();}
+    const mid=(TX0+TX1)/2,hh=TY1-TY0;drawTank();
+    if(gate<1){g.fillStyle='#334155';g.fillRect(mid-4,TY0-10,8,10+hh*(1-gate));}
     g.strokeStyle='#334155';g.lineWidth=4;g.strokeRect(TX0,TY0,TX1-TX0,hh);
+    const sm=same();
     g.fillStyle='#334155';g.font=SIM.font(22);g.textAlign='center';g.fillText(mix===0?'두 해수 (칸막이)':mix<1?'만나는 중…':sm?'섞였어요!':'층을 이뤄요!',(TX0+TX1)/2,TY0-18);
   });
 
   SIM.tabs();
   SIM.predict({el:'#predictBox',
-    q:'수온은 5 ℃로 같고 염분만 다른 해수 <b>A(34.1 psu)</b>와 <b>C(35.4 psu)</b>가 만나면 어떻게 될까요?',
-    options:['고르게 잘 섞인다','C가 A 아래로 가라앉아 층을 이룬다','A가 C 아래로 가라앉아 층을 이룬다'],answer:1,
-    why:'수온이 같으면 <b>염분이 높을수록 밀도가 커요</b>. 그래서 C가 A 아래로 가라앉아 층을 이루고, 잘 섞이지 않아요. 밀도가 같은 해수끼리만 쉽게 섞여요.',
-    setup:()=>{P=[{s:34.1,t:5,n:'A'},{s:35.4,t:5,n:'C'}];mix=0;mixing=false;out();},
-    reached:()=>mix>=1&&P[0].n==='A'&&P[1].n==='C'});
+    q:'수온은 5 ℃로 같고 염분만 다른 해수 <b>A(34.1 psu)</b>와 <b>B(35.4 psu)</b>가 만나면 어떻게 될까요?',
+    options:['고르게 잘 섞인다','B가 A 아래로 가라앉아 층을 이룬다','A가 B 아래로 가라앉아 층을 이룬다'],answer:1,
+    why:'수온이 같으면 <b>염분이 높을수록 밀도가 커요</b>. 그래서 B가 A 아래로 가라앉아 층을 이루고, 잘 섞이지 않아요. 밀도가 같은 해수끼리만 쉽게 섞여요.',
+    setup:()=>{P=[{s:34.1,t:5,n:'A'},{s:35.4,t:5,n:'B'}];mix=0;mixing=false;document.querySelectorAll('[data-pair]').forEach(x=>x.classList.toggle('on',x.dataset.pair==='AB'));out();},
+    reached:()=>mix>=1&&P[0].n==='A'&&P[1].n==='B'});
+  // 예측 탭을 열면 T-S도에 질문 속 두 해수(A, B)를 찍어 줌
+  document.querySelector('.sim-tab[data-tab="predict"]').addEventListener('click',()=>{P=[{s:34.1,t:5,n:'A'},{s:35.4,t:5,n:'B'}];mix=0;mixing=false;out();});
   SIM.missions({el:'#missionBox',items:[
     {t:'수온이 <b>3 ℃ 이상</b> 다르지만 밀도가 같은 두 해수를 만들어 만나게 해 보세요.',hint:'같은 등밀도선 위에 두 점을 놓아요',test:()=>mix>=1&&same()&&Math.abs(P[0].t-P[1].t)>=3},
     {t:'밀도가 <b>1.0275 g/cm³ 이상</b>인 해수를 만들어 보세요.',hint:'차갑고 짠 물은 T-S도의 어느 쪽일까요?',test:()=>Math.max(r1(),r2())>=1.0275},

@@ -381,11 +381,20 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
   const TL=60,TR=760,TT=150,TB=520;let A={t:15,s:34},B={t:10,s:35},Tk={t:15,s:35,n:'수조'},pour=false,parts=[],tt=0,realNow=null;const realSeen=new Set();
   const ids=[['rHa1','vHa1',A,'t',' ℃'],['rHa2','vHa2',A,'s',' psu'],['rHb1','vHb1',B,'t',' ℃'],['rHb2','vHb2',B,'s',' psu']];
   const rd=()=>[RHO(A.s,A.t),RHO(B.s,B.t),RHO(Tk.s,Tk.t)];
-  const where=(r,rt)=>r<rt-0.00008?'위':r>rt+0.00008?'아래':'가운데';
+  const EPS=0.00008,where=(r,rt)=>r<rt-EPS?'위':r>rt+EPS?'아래':'가운데';
+  // 부은 물이 자리 잡는 층: 수조보다 가벼우면 위·무거우면 아래·같으면 가운데, 같은 쪽끼리는 밀도 순서대로 쌓임 (밀도가 같으면 한 층으로 섞임)
+  // ns: 그 자리에 와 있는 물 (다른 물이 아직 오지 않은 곳에서는 혼자 바닥·수면을 차지함)
+  function bands(ns){const [ra,rb,rt]=rd(),h=10+50*Math.min(1,tt/9),o={},grp=r=>r<rt-EPS?0:r>rt+EPS?2:1;
+    [0,1,2].forEach(gk=>{const lay=[];[['a',ra],['b',rb]].filter(x=>ns.includes(x[0])&&grp(x[1])===gk).sort((x,y)=>x[1]-y[1]).forEach(([n,r])=>{const l=lay[lay.length-1];if(l&&Math.abs(l.r-r)<EPS)l.n.push(n);else lay.push({r,n:[n]});});
+      const tot=lay.reduce((s,l)=>s+l.n.length*h,0);let y=gk===0?TT:gk===2?TB-tot:(TT+TB)/2-tot/2;
+      lay.forEach(l=>{const th=l.n.length*h;l.n.forEach(n=>o[n]=[y,y+th]);y+=th;});});
+    return o;}
   const done=()=>pour&&tt>=9;
   function out(){ids.forEach(([i,v,o,k,u])=>{document.getElementById(v).textContent=o[k].toFixed(1)+u;document.getElementById(i).value=o[k];});
     const [ra,rb,rt]=rd();document.getElementById('oH').innerHTML='밀도(g/cm³) &nbsp;A <b style="color:#dc2626">'+ra.toFixed(4)+'</b> · B <b style="color:#2563eb">'+rb.toFixed(4)+'</b> · '+Tk.n+' <b>'+rt.toFixed(4)+'</b>'+
-      (done()?'<br>결과: A는 <b>'+where(ra,rt)+'</b>쪽, B는 <b>'+where(rb,rt)+'</b>쪽으로 갔어요!':'<br>밀도를 비교해 <b>어디로 갈지</b> 먼저 예상해 보세요.');}
+      (done()?'<br>결과: A는 <b>'+where(ra,rt)+'</b>쪽, B는 <b>'+where(rb,rt)+'</b>쪽으로 갔어요!'+
+        (where(ra,rt)!==where(rb,rt)?'':Math.abs(ra-rb)<EPS?' 두 물은 밀도가 같아 <b>같은 깊이에서 섞여</b> 퍼져요.':' 둘 중 밀도가 더 큰 <b>'+(ra>rb?'A':'B')+'</b>가 <b>'+(ra>rb?'B':'A')+'보다 아래</b>에 층을 이뤄요.')
+        :'<br>밀도를 비교해 <b>어디로 갈지</b> 먼저 예상해 보세요.');}
   ids.forEach(([i,v,o,k])=>document.getElementById(i).oninput=e=>{o[k]=+e.target.value;realNow=null;reset();out();});
   function reset(){parts=[];tt=0;pour=false;}
   document.getElementById('bH1').onclick=()=>{reset();pour=true;out();};
@@ -400,15 +409,21 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     document.getElementById('realOut').innerHTML='<b>'+d.n+'</b> ('+d.a.t+' ℃, '+d.a.s+' psu) → '+d.tk.n+' ('+d.tk.t+' ℃, '+d.tk.s+' psu)<br>'+d.d;});
   out();
   const r=SIM.rng(5);
-  const target=(rr,rt)=>Math.max(-1,Math.min(1,(rr-rt)/0.0012));
   let wasDone=false;
   SIM.loop('slideMain',(tm,dt)=>{
     const [ra,rb,rt]=rd();
-    if(pour&&tt<9){tt+=dt;for(let k=0;k<3;k++){[[0,ra,'a'],[1,rb,'b']].forEach(([side,rr,n])=>{parts.push({x:side?TR-24:TL+24,y:TT+6,side,tg:target(rr,rt),n,vx:0,vy:0,j:r()});});}}
+    if(pour&&tt<9){tt+=dt;for(let k=0;k<3;k++){[[0,'a'],[1,'b']].forEach(([side,n])=>{parts.push({x:side?TR-24:TL+24,y:TT+6,side,n,vx:0,vy:0,j:r(),tx:TL+12+r()*(TR-TL-24)});});}}
     if(done()!==wasDone){wasDone=done();out();if(wasDone&&realNow!==null)realSeen.add(realNow);}
-    parts.forEach(p=>{const ty=p.tg<-0.15?TT+10+p.j*40:p.tg>0.15?TB-10-p.j*40:(TT+TB)/2+(p.j-0.5)*50;
+    const bd=bands(['a','b']),solo={a:bands(['a']),b:bands(['b'])};
+    // 칸마다 두 물이 모두 와 있는지 확인: 만난 곳에서만 밀도 순서대로 위아래로 나뉨
+    const NC=28,cw=(TR-TL)/NC,col=x=>Math.max(0,Math.min(NC-1,(x-TL)/cw|0)),cnt={a:new Uint16Array(NC),b:new Uint16Array(NC)};
+    parts.forEach(p=>{if(p.arr)cnt[p.n][col(p.x)]++;});
+    parts.forEach(p=>{const o=p.n==='a'?'b':'a',ci=col(p.x),met=cnt[o][ci]+(ci>0?cnt[o][ci-1]:0)+(ci<NC-1?cnt[o][ci+1]:0)>=3;
+      const b=(met?bd:solo[p.n])[p.n],ty=b[0]+(0.15+0.7*p.j)*(b[1]-b[0]);
       const dy=ty-p.y;p.vy+=(Math.sign(dy)*Math.min(1,Math.abs(dy)/30))*dt*120-p.vy*dt*2;p.y+=p.vy*dt;
-      const settled=Math.abs(dy)<35,dir=p.side?-1:1;if(settled)p.vx+=dir*dt*40*(0.6+p.j)-p.vx*dt*0.8;p.x+=p.vx*dt;
+      // 제 깊이에 닿으면 그 깊이를 따라 수조 전체로 퍼져 나감
+      if(Math.abs(dy)<35)p.arr=true;
+      const dx=p.tx-p.x;if(p.arr)p.vx+=Math.sign(dx)*Math.min(1,Math.abs(dx)/40)*dt*240-p.vx*dt*2;else p.vx-=p.vx*dt*2;p.x+=p.vx*dt;
       p.x=Math.max(TL+4,Math.min(TR-4,p.x));p.y=Math.max(TT+4,Math.min(TB-4,p.y));});
     S.begin();g.clearRect(0,0,W,H);
     g.fillStyle='#ecfeff';g.fillRect(TL,TT,TR-TL,TB-TT);
@@ -417,7 +432,7 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
     [[TL+24,'#dc2626','A'],[TR-24,'#2563eb','B']].forEach(([x,col,n])=>{g.fillStyle='#7c3aed';g.beginPath();g.moveTo(x-26,TT-70);g.lineTo(x+26,TT-70);g.lineTo(x+18,TT-10);g.lineTo(x-18,TT-10);g.fill();g.fillStyle=col;g.font=SIM.font(26);g.textAlign='center';g.fillText(n,x,TT-84);if(pour&&tt<9){g.fillRect(x-3,TT-10,6,16);}});
     g.fillStyle='#334155';g.font=SIM.font(20);g.textAlign='center';g.fillText(Tk.n+': '+Tk.t+' ℃, '+Tk.s+' psu (밀도 '+rt.toFixed(4)+')',(TL+TR)/2,TB+36);
     if(!pour){g.fillStyle='#64748b';g.font=SIM.font(24);g.fillText('▶ 천천히 붓기를 눌러 보세요',(TL+TR)/2,(TT+TB)/2);}
-    if(done()){g.font=SIM.font(22);[[ra,'#dc2626','A',TL+150],[rb,'#2563eb','B',TR-150]].forEach(([rr,col,n,x])=>{const w=where(rr,rt);g.fillStyle=col;g.fillText(n+' → '+w,x,w==='위'?TT+70:w==='아래'?TB-70:(TT+TB)/2-40);});}
+    if(done()){g.font=SIM.font(22);g.lineJoin='round';[[ra,'#dc2626','A',TL+150,'a'],[rb,'#2563eb','B',TR-150,'b']].forEach(([rr,col,n,x,k])=>{const t=n+' → '+where(rr,rt),y=(bd[k][0]+bd[k][1])/2+8;g.strokeStyle='#fff';g.lineWidth=6;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);});}
     const L=820,R=1030,T=170,Bt=430,X=s=>L+(s-30)/9*(R-L),Yt=t=>Bt-t/25*(Bt-T);
     g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(L,T,R-L,Bt-T);g.fillStyle='#334155';g.font=SIM.font(18);g.fillText('T-S도',(L+R)/2,T-14);g.font=SIM.font(15,false);g.fillText('염분 →',(L+R)/2,Bt+22);g.save();g.translate(L-14,(T+Bt)/2);g.rotate(-Math.PI/2);g.fillText('수온 →',0,0);g.restore();
     g.strokeStyle='rgba(71,85,105,.5)';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();let first=true;for(let t=0;t<=25;t+=0.5){let lo=30,hi=39;for(let k=0;k<30;k++){const m=(lo+hi)/2;RHO(m,t)<rt?lo=m:hi=m;}if(lo>30.01&&lo<38.99){first?g.moveTo(X(lo),Yt(t)):g.lineTo(X(lo),Yt(t));first=false;}}g.stroke();g.setLineDash([]);

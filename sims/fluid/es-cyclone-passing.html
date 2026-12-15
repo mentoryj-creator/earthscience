@@ -173,14 +173,16 @@ input[type=range].sim-range { flex: 1; accent-color: #3b82f6; height: 36px; curs
       <div class="sim-tabpage" data-page="predict"><div class="sim-box" id="predictBox"></div></div>
       <div class="sim-tabpage" data-page="lab">
         <div class="sim-box blue">
+          <div class="sim-btns" style="margin-bottom:10px"><button class="sim-btn orange on" data-hem="1" type="button">🌏 북반구</button><button class="sim-btn orange" data-hem="-1" type="button">🌏 남반구</button></div>
           <h4>관측소 위치</h4>
           <div class="sim-btns"><button class="sim-btn on" data-st="s" type="button">남쪽 (전선 통과)</button><button class="sim-btn" data-st="n" type="button">북쪽 (중심 북쪽)</button></div>
-          <div class="sim-btns" style="margin-top:10px"><button class="sim-btn orange on" id="bL" type="button">❚❚ 멈춤</button><button class="sim-btn" id="bL2" type="button">↺ 처음부터</button></div>
+          <div class="sim-btns" style="margin-top:10px"><button class="sim-btn orange on" id="bL" type="button">❚❚ 멈춤</button><button class="sim-btn" id="bL2" type="button">↺ 처음부터</button><button class="sim-btn on" id="bL3" type="button">🌬 바람 흐름</button></div>
         </div>
         <div class="sim-box key" id="oL"></div>
         <div class="sim-box" id="realBox">
           <h4>실제 관측에서는?</h4>
           <div>한랭 전선이 지나가면 몇 시간 만에 기온이 <b>5~10 ℃</b> 떨어지고, 바람이 남서풍에서 <b>북서풍</b>으로 바뀌며 기압이 다시 올라가요. 온난 전선 앞에서는 하루 가까이 약한 비가 오기도 해요.</div>
+          <div style="margin-top:4px">남반구(예: 오스트레일리아 남부)에서는 한랭 전선이 지나가면 바람이 북서풍에서 <b>남서풍</b>으로 바뀌며 기온이 떨어져요.</div>
           <div class="real-src">기상청 종관 기상 관측(ASOS) 자료에서 흔히 나타나는 변화(대략값)</div>
         </div>
       </div>
@@ -366,7 +368,10 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 <script>
 (function(){
   const c=document.getElementById('cL'),W=1060,H=610,S=SIM.stage({canvas:c,W,H}),g=S.ctx;
-  const MW=620,MH=360,OY=170;let ox=-150,play=true,st='s',rec=[],zone='',stage=null,fullS=false,fullN=false;
+  const MW=620,MH=360,OY=170;let ox=-150,play=true,st='s',rec=[],zone='',stage=null,fullS=false,fullN=false,fullSH=false,hem=1;
+  // 남반구: 북반구 모습을 남북으로 뒤집은 것 (지도 y를 뒤집고, 풍향의 남·북을 바꿈)
+  const my=y=>hem>0?y:MH-y;
+  const MIR={N:'S',NE:'SE',E:'E',SE:'NE',S:'N',SW:'NW',NW:'SW',W:'W'};
   const SX=420,SY=()=>st==='s'?OY+120:OY-70;
   const wf=t=>[t*250,t*80+t*t*70],cf=t=>[-t*110,t*150+t*t*60];
   function xAt(fn,dy){for(let t=0;t<=1.6;t+=0.005){const p=fn(t);if(p[1]>=dy)return p[0];}return null;}
@@ -377,37 +382,59 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
       else if(xc!==null&&dx>xc){zone='warm';T=17;wd='SW';rainK=0;sky='few';}
       else{zone='behind';const k=xc-dx;T=5;wd='NW';rainK=k<55?2:0;sky=k<90?'cu':'clear';}}
     else{zone='north';T=6;wd=dx>60?'E':dx>-60?'NE':'N';if(dx<-160)wd='NW';rainK=Math.abs(dx)<160&&d<220?1:0;sky=d<300?'st':'clear';}
+    if(hem<0)wd=MIR[wd];
     return {p,T,wd,sky,rainK,zone};}
   const WDA={N:-90,NE:-45,E:0,SE:45,S:90,SW:135,W:180,NW:-135};
-  const WDN={N:'북풍',NE:'북동풍',E:'동풍',SE:'남동풍',SW:'남서풍',NW:'북서풍'};
-  const ZT={ahead:'<b>온난 전선 앞</b>: 층운형 구름, 넓은 지역에 약한 비. 기압 하강 중',warm:'<b>따뜻한 구역</b>(두 전선 사이): 기온 높고 남서풍',behind:'<b>한랭 전선 뒤</b>: 기온 하강, 북서풍, 기압 상승',north:'<b>저기압 중심의 북쪽</b>: 전선은 지나가지 않지만 바람이 동→북→북서로 바뀌어요'};
+  const WDN={N:'북풍',NE:'북동풍',E:'동풍',SE:'남동풍',S:'남풍',SW:'남서풍',W:'서풍',NW:'북서풍'};
+  const ZTN={ahead:'<b>온난 전선 앞</b>: 층운형 구름, 넓은 지역에 약한 비. 기압 하강 중',warm:'<b>따뜻한 구역</b>(두 전선 사이): 기온 높고 남서풍',behind:'<b>한랭 전선 뒤</b>: 기온 하강, 북서풍, 기압 상승',north:'<b>저기압 중심의 북쪽</b>: 전선은 지나가지 않지만 바람이 동→북→북서로 바뀌어요'};
+  const ZTS={ahead:'<b>온난 전선 앞</b>: 층운형 구름, 넓은 지역에 약한 비. 기압 하강 중',warm:'<b>따뜻한 구역</b>(두 전선 사이): 기온 높고 북서풍',behind:'<b>한랭 전선 뒤</b>: 기온 하강, 남서풍, 기압 상승',north:'<b>저기압 중심의 남쪽</b>(극 쪽): 전선은 지나가지 않지만 바람이 동→남→남서로 바뀌어요'};
   const restart=()=>{ox=-150;rec=[];};
+  const stLabel=()=>{const b=document.querySelectorAll('[data-st]');b[0].textContent=hem>0?'남쪽 (전선 통과)':'북쪽 (전선 통과)';b[1].textContent=hem>0?'북쪽 (중심 북쪽)':'남쪽 (중심 남쪽)';};
+  document.querySelectorAll('[data-hem]').forEach(b=>b.onclick=()=>{hem=+b.dataset.hem;restart();stLabel();document.querySelectorAll('[data-hem]').forEach(x=>x.classList.toggle('on',x===b));});
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{st=b.dataset.st;restart();document.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b));});
   const bl=document.getElementById('bL');const setPlay=v=>{play=v;bl.textContent=play?'❚❚ 멈춤':'▶ 계속';bl.classList.toggle('on',play);};
   bl.onclick=()=>setPlay(!play);
   document.getElementById('bL2').onclick=restart;
+  // ---- 저기압 주변의 바람 (움직이는 공기 입자) ----
+  // 북반구 기준: 중심으로 시계 반대 방향으로 휘어 들어감 (등압선과 약 30° 각도). 남반구는 지도와 함께 뒤집혀 시계 방향이 됨
+  let showWind=true;const b3=document.getElementById('bL3');b3.onclick=()=>{showWind=!showWind;b3.classList.toggle('on',showWind);};
+  const windAt=(x,y)=>{const dx=x-ox,dy=(y-OY)*1.3,r=Math.hypot(dx,dy)||1,ca=Math.cos(0.52),sa=Math.sin(0.52);
+    const ux=(dy/r)*ca-(dx/r)*sa,uy=(-dx/r)*ca-(dy/r)*sa,m=r<70?r/70:Math.pow(70/r,0.45);return [ux*m,uy*m/1.3];};
+  const WP=[];const wr=SIM.rng(31);
+  const spawnW=p=>{p.x=wr()*MW;p.y=wr()*MH;p.age=0;p.life=2+wr()*3;p.tr=[];};
+  for(let i=0;i<230;i++){const p={};spawnW(p);p.age=wr()*p.life;WP.push(p);}
+  function drawWind(dt){g.lineCap='round';WP.forEach(p=>{const [u,v]=windAt(p.x,p.y);p.x+=u*70*dt;p.y+=v*70*dt;p.age+=dt;
+      if(p.age>p.life||p.x<-10||p.x>MW+10||p.y<-10||p.y>MH+10||Math.hypot(p.x-ox,(p.y-OY)*1.3)<16){spawnW(p);return;}
+      p.tr.push([p.x,p.y]);if(p.tr.length>12)p.tr.shift();if(p.tr.length<3)return;
+      const al=Math.min(1,p.age/0.5,(p.life-p.age)/0.5)*0.75;g.globalAlpha=al;g.strokeStyle='#334155';g.lineWidth=2;
+      g.beginPath();p.tr.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();
+      const [x1,y1]=p.tr[p.tr.length-1],[x0,y0]=p.tr[p.tr.length-3],an=Math.atan2(y1-y0,x1-x0);g.fillStyle='#334155';g.save();g.translate(x1,y1);g.rotate(an);g.beginPath();g.moveTo(6,0);g.lineTo(-4,-4.5);g.lineTo(-4,4.5);g.closePath();g.fill();g.restore();});
+    g.globalAlpha=1;g.lineCap='butt';}
   function station(x,y,s,R){g.strokeStyle='#0f172a';g.lineWidth=2.5;g.fillStyle='#fff';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.stroke();
     const fr={clear:0,few:0.25,cu:0.75,st:1}[s.sky];if(fr>0){g.fillStyle='#0f172a';g.beginPath();g.moveTo(x,y);g.arc(x,y,R,-Math.PI/2,-Math.PI/2+fr*6.283);g.closePath();g.fill();}
     const a=WDA[s.wd]*Math.PI/180,L=R*3.2,ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L;g.beginPath();g.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);g.lineTo(ex,ey);g.stroke();
     g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+Math.cos(a+1.9)*R*1.1,ey+Math.sin(a+1.9)*R*1.1);g.stroke();}
   let lastHtml='';
   SIM.loop('slideMain',(tm,dt)=>{
-    if(play){ox+=dt*42;if(ox>MW+260){if(st==='s')fullS=true;else fullN=true;restart();}}
+    if(play){ox+=dt*42;if(ox>MW+260){if(hem<0)fullSH=true;else if(st==='s')fullS=true;else fullN=true;restart();}}
     const s=sample();stage=s;zone=s.zone;if(play&&ox>-140)rec.push({x:ox,p:s.p,T:s.T,wd:s.wd,sky:s.sky});
-    const html='<h4>지금 관측소는?</h4><div>'+ZT[s.zone]+'</div><div style="margin-top:6px">기압 <b>'+s.p.toFixed(0)+' hPa</b> · 기온 <b>'+s.T.toFixed(0)+' ℃</b> · <b>'+WDN[s.wd]+'</b>'+(s.rainK===2?' · <b class="or">강한 비</b>':s.rainK===1?' · <b class="hl">약한 비</b>':'')+'</div>';
+    const html='<h4>지금 관측소는? <span style="font-size:20px;color:#64748b">('+(hem>0?'북반구':'남반구')+')</span></h4><div>'+(hem>0?ZTN:ZTS)[s.zone]+'</div><div style="margin-top:6px">기압 <b>'+s.p.toFixed(0)+' hPa</b> · 기온 <b>'+s.T.toFixed(0)+' ℃</b> · <b>'+WDN[s.wd]+'</b>'+(s.rainK===2?' · <b class="or">강한 비</b>':s.rainK===1?' · <b class="hl">약한 비</b>':'')+'</div>';
     if(html!==lastHtml){document.getElementById('oL').innerHTML=html;lastHtml=html;}
     S.begin();g.clearRect(0,0,W,H);
-    g.save();g.beginPath();g.rect(0,0,MW,MH);g.clip();g.fillStyle='#dbeafe';g.fillRect(0,0,MW,MH);
+    g.save();g.beginPath();g.rect(0,0,MW,MH);g.clip();if(hem<0){g.translate(0,MH);g.scale(1,-1);}g.fillStyle='#dbeafe';g.fillRect(0,0,MW,MH);
     g.fillStyle='rgba(252,165,165,.7)';g.beginPath();g.moveTo(ox,OY);for(let t=0;t<=1.6;t+=0.05){const p=wf(t);g.lineTo(ox+p[0],OY+p[1]);}g.lineTo(ox+wf(1.6)[0],MH+50);g.lineTo(ox+cf(1.6)[0],MH+50);for(let t=1.6;t>=0;t-=0.05){const p=cf(t);g.lineTo(ox+p[0],OY+p[1]);}g.closePath();g.fill();
     g.fillStyle='rgba(34,197,94,.3)';g.beginPath();g.moveTo(ox-60,OY-90);g.lineTo(ox+200,OY-60);for(let t=0.2;t<=1.2;t+=0.1){const p=wf(t);g.lineTo(ox+p[0]+150,OY+p[1]-40);}for(let t=1.2;t>=0;t-=0.1){const p=wf(t);g.lineTo(ox+p[0],OY+p[1]);}for(let t=0;t<=1.4;t+=0.1){const p=cf(t);g.lineTo(ox+p[0]+16,OY+p[1]);}for(let t=1.4;t>=0;t-=0.1){const p=cf(t);g.lineTo(ox+p[0]-34,OY+p[1]);}g.lineTo(ox-80,OY-20);g.closePath();g.fill();
     g.strokeStyle='rgba(30,41,59,.35)';g.lineWidth=2;[60,120,190,270].forEach(rr=>{g.beginPath();g.ellipse(ox,OY,rr,rr/1.3,0,0,7);g.stroke();});
     const draw=(fn,col,type)=>{g.strokeStyle=col;g.lineWidth=5;g.beginPath();for(let t=0;t<=1.6;t+=0.02){const p=fn(t);t?g.lineTo(ox+p[0],OY+p[1]):g.moveTo(ox+p[0],OY+p[1]);}g.stroke();
       g.fillStyle=col;for(let t=0.12;t<=1.6;t+=0.16){const p=fn(t),q=fn(t+0.01),an=Math.atan2(q[1]-p[1],q[0]-p[0]);g.save();g.translate(ox+p[0],OY+p[1]);g.rotate(an);g.beginPath();if(type==='w')g.arc(0,0,9,Math.PI,0);else{g.moveTo(-9,0);g.lineTo(0,-15);g.lineTo(9,0);}g.closePath();g.fill();g.restore();}};
     draw(wf,'#dc2626','w');draw(cf,'#2563eb','c');
-    g.fillStyle='#1d4ed8';g.font=SIM.font(36);g.textAlign='center';g.fillText('저',ox,OY+12);
+    if(showWind)drawWind(dt);
     g.restore();
+    g.save();g.beginPath();g.rect(0,0,MW,MH);g.clip();g.fillStyle='#1d4ed8';g.font=SIM.font(36);g.textAlign='center';g.fillText('저',ox,my(OY)+12);g.restore();
     g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(0,0,MW,MH);
-    station(SX,SY(),s,12);g.fillStyle='#0f172a';g.font=SIM.font(20);g.textAlign='left';g.fillText('관측소',SX+18,SY()-16);
+    g.fillStyle='#334155';g.font=SIM.font(17);g.textAlign='right';g.fillText((hem>0?'북반구':'남반구')+' · N ↑',MW-10,24);
+    g.fillStyle='#1e3a8a';g.textAlign='left';g.fillText('찬 공기 쪽 ('+(hem>0?'북':'남')+')',10,hem>0?24:MH-34);
+    station(SX,my(SY()),s,12);g.fillStyle='#0f172a';g.font=SIM.font(20);g.textAlign='left';g.fillText('관측소',SX+18,my(SY())-16);
     g.fillStyle='#64748b';g.font=SIM.font(17,false);g.fillText('편서풍 → 저기압이 동쪽으로 이동',12,MH-12);
     const GX=650,GW=395,G1=[20,180],G2=[205,365];
     g.fillStyle='#f8fafc';g.fillRect(GX,G1[0],GW,G1[1]-G1[0]);g.fillRect(GX,G2[0],GW,G2[1]-G2[0]);g.strokeStyle='#cbd5e1';g.strokeRect(GX,G1[0],GW,G1[1]-G1[0]);g.strokeRect(GX,G2[0],GW,G2[1]-G2[0]);
@@ -424,16 +451,17 @@ document.addEventListener('pointerup', () => { const a = document.activeElement;
 
   SIM.tabs();
   SIM.predict({el:'#predictBox',
-    q:'관측소에 <b>한랭 전선이 지나간 직후</b>, 날씨는 어떻게 바뀔까요?',
+    q:'<b>북반구</b> 관측소에 <b>한랭 전선이 지나간 직후</b>, 날씨는 어떻게 바뀔까요?',
     options:['기온이 내려가고 북서풍이 분다','기온이 올라가고 남서풍이 분다','기온이 올라가고 남동풍이 분다','아무 변화가 없다'],answer:0,
     why:'한랭 전선 뒤에는 <b>찬 공기</b>가 자리 잡아 기온이 떨어지고 바람이 <b>북서풍</b>으로 바뀌어요. 전선 바로 뒤에서는 적운형 구름이 발달해 <b>소나기</b>가 내리고, 기압은 다시 올라가요.',
-    setup:()=>{st='s';document.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x.dataset.st==='s'));restart();setPlay(true);},
-    reached:()=>st==='s'&&zone==='behind'});
+    setup:()=>{document.querySelector('[data-hem="1"]').click();st='s';document.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x.dataset.st==='s'));restart();setPlay(true);},
+    reached:()=>hem>0&&st==='s'&&zone==='behind'});
   SIM.missions({el:'#missionBox',items:[
-    {t:'남쪽 관측소가 <b>따뜻한 구역</b>(두 전선 사이)에 있을 때 멈춰 보세요.',test:()=>st==='s'&&!play&&zone==='warm'},
+    {t:'전선이 지나가는 관측소가 <b>따뜻한 구역</b>(두 전선 사이)에 있을 때 멈춰 보세요.',test:()=>st==='s'&&!play&&zone==='warm'},
     {t:'한랭 전선이 막 지나가 <b>강한 비</b>가 내리는 순간에 멈춰 보세요.',hint:'남서풍이 북서풍으로 바뀌는 때!',test:()=>st==='s'&&!play&&stage&&stage.rainK===2},
-    {t:'남쪽 관측소에서 저기압이 <b>완전히 지나갈 때까지</b> 기압·기온을 기록해 보세요.',test:()=>fullS},
-    {t:'<b>북쪽 관측소</b>에서도 끝까지 기록하고, 전선이 지나가지 않는 것을 확인해 보세요.',test:()=>fullN},
+    {t:'북반구 남쪽 관측소에서 저기압이 <b>완전히 지나갈 때까지</b> 기압·기온을 기록해 보세요.',test:()=>fullS},
+    {t:'북반구 <b>북쪽 관측소</b>에서도 끝까지 기록하고, 전선이 지나가지 않는 것을 확인해 보세요.',test:()=>fullN},
+    {t:'<b>남반구</b>로 바꿔 끝까지 기록하고, 한랭 전선이 지나간 뒤 풍향이 북반구와 어떻게 다른지 비교해 보세요.',hint:'북반구는 북서풍, 남반구는?',test:()=>fullSH},
   ]});
 })();
 </script>
