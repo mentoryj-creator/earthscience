@@ -1602,6 +1602,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "es-dissolved-oxygen-inquiry",
+      "title": "[탐구] 수온과 용존 산소",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-dissolved-oxygen-inquiry.html",
+      "topic": "fluid",
+      "sub": "해수의 성질과 순환",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-salinity-lab",
       "title": "염분 실험실",
       "desc": "염류(소금)의 양은 그대로! 물의 양만 바뀌어도 염분이 달라져요.",
@@ -1644,6 +1665,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-12-15"
     },
     {
+      "id": "es-density-tank-inquiry",
+      "title": "[탐구] 가상 수조 실험: 밀도와 흐름",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-density-tank-inquiry.html",
+      "topic": "fluid",
+      "sub": "해수의 성질과 순환",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-deep-circulation",
       "title": "심층 순환과 빙하 융해수",
       "desc": "냉각·결빙과 빙하 융해수를 조절하며 극 표층수의 밀도와 순환의 세기를 관찰해 봐요.",
@@ -1662,6 +1704,27 @@ window.SITE = /*DATA-START*/{
       "concept": "융해수(담수)가 섞이면 극 표층수의 **염분이 낮아져 밀도가 작아져요**. 가벼워진 물은 잘 가라앉지 못하므로 침강이 줄어 **심층 순환이 약해지고**, 적도의 열이 고위도로 덜 전달돼요.",
       "inquiry": "온난화로 빙하 융해수가 극 바다에 많이 흘러들면, 심층 순환은 어떻게 될까요?\n순환의 세기를 현재의 140 % 이상으로 강하게 만들어 보세요.\n냉각·결빙은 7.0으로 두고 빙하 융해수만 늘려 순환을 10 % 이하로 멈춰 보세요.",
       "added": "2026-10-27",
+      "updated": "2026-12-15"
+    },
+    {
+      "id": "es-deep-circulation-inquiry",
+      "title": "[탐구] 심층 순환과 빙하 융해수",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-deep-circulation-inquiry.html",
+      "topic": "fluid",
+      "sub": "해수의 성질과 순환",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
       "updated": "2026-12-15"
     },
     {
@@ -1812,6 +1875,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-12-15"
     },
     {
+      "id": "es-dangerous-semicircle-inquiry",
+      "title": "[탐구] 위험 반원과 안전 반원",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-dangerous-semicircle-inquiry.html",
+      "topic": "fluid",
+      "sub": "대기와 날씨",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-typhoon-conditions",
       "title": "태풍 만들기",
       "desc": "조건을 바꾸며 열대 저기압이 태풍으로 자라는지 관찰해 봐요.",
@@ -1830,6 +1914,27 @@ window.SITE = /*DATA-START*/{
       "concept": "태풍의 에너지원은 바다에서 증발한 수증기가 응결하며 내놓는 **숨은열(잠열)**이에요. 해수면 온도가 **약 26.5 ℃ 이상**이어야 수증기가 충분히 공급되어 태풍으로 자랄 수 있어요.",
       "inquiry": "북위 15°, 수증기가 많고 상층 바람이 약한 바다예요. 그런데 해수면 온도가 25 ℃라면 태풍이 될까요?\n열대 저기압을 태풍 (강) 이상(33 m/s 이상)으로 키워 보세요.\n강하게 발달한 태풍을 해수면 온도만 낮춰 열대 저압부(17 m/s 미만)로 약하게 만들어 보세요.",
       "added": "2026-10-27",
+      "updated": "2026-12-15"
+    },
+    {
+      "id": "es-typhoon-conditions-inquiry",
+      "title": "[탐구] 태풍 만들기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-typhoon-conditions-inquiry.html",
+      "topic": "fluid",
+      "sub": "대기와 날씨",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
       "updated": "2026-12-15"
     },
     {
@@ -1938,6 +2043,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "es-yanggan-wind-inquiry",
+      "title": "[탐구] 태백산맥을 넘는 바람",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-yanggan-wind-inquiry.html",
+      "topic": "fluid",
+      "sub": "대기와 날씨",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-yellow-dust",
       "title": "황사의 여행",
       "desc": "저기압의 세기와 발원지 땅의 상태를 바꾸며 우리나라 미세먼지 농도를 비교해 봐요.",
@@ -1978,6 +2104,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "찬 공기의 온도는 그대로인데 황해 수온이 더 높다면, 서해안의 눈구름은 어떻게 될까요?\n바다와 공기의 온도 차를 18 ℃ 이상으로 만들어 폭설 조건을 만들어 보세요.\n공기는 −12 ℃ 그대로 두고 수온만 바꿔 눈구름이 거의 안 생기게(온도 차 10 ℃ 미만) 해 보세요.",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "es-heavy-snow-inquiry",
+      "title": "[탐구] 황해를 건너는 찬 공기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-heavy-snow-inquiry.html",
+      "topic": "fluid",
+      "sub": "대기와 날씨",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "es-enso-index",
@@ -2085,6 +2232,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "es-milankovitch-inquiry",
+      "title": "[탐구] 밀란코비치 실험실",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-milankovitch-inquiry.html",
+      "topic": "fluid",
+      "sub": "기후 변화",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-ice-albedo-feedback",
       "title": "얼음-반사율 되먹임",
       "desc": "처음 변화의 결과가 다시 원인이 되어 변화를 증폭하는 과정을 관찰해 봐요.",
@@ -2127,6 +2295,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "es-greenhouse-effect-inquiry",
+      "title": "[탐구] 온실 효과",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-greenhouse-effect-inquiry.html",
+      "topic": "fluid",
+      "sub": "기후 변화",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-axial-tilt-seasons",
       "title": "자전축 기울기와 계절",
       "desc": "기울기와 위도를 바꾸며 남중 고도와 하루 동안 받는 태양 에너지를 비교해 봐요.",
@@ -2146,6 +2335,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "자전축 기울기가 23.5°에서 24.5°로 커지면, 우리나라의 남중 고도는 어떻게 될까요?\n북위 37.5° 근처(±1°)에서 여름−겨울 일사량 차이를 23.5°일 때보다 크게 만들어 보세요.\n동지 남중 고도가 10° 이하인 곳을 찾아보세요.",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "es-axial-tilt-seasons-inquiry",
+      "title": "[탐구] 자전축 기울기와 계절",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/fluid/es-axial-tilt-seasons-inquiry.html",
+      "topic": "fluid",
+      "sub": "기후 변화",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u1"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "key-bed-correlation",
@@ -2232,6 +2442,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "es-folds-faults-inquiry",
+      "title": "[탐구] 습곡과 단층 만들기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/es-folds-faults-inquiry.html",
+      "topic": "solid",
+      "sub": "판 구조론과 지각 변동",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "absolute-age",
       "title": "절대연령 계산기",
       "desc": "모원소의 비율을 측정하면 → 반감기 횟수 → 절대연령",
@@ -2253,6 +2484,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "absolute-age-inquiry",
+      "title": "[탐구] 절대연령 계산기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/absolute-age-inquiry.html",
+      "topic": "solid",
+      "sub": "지구의 역사",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "strata-history",
       "title": "지층의 역사 만들기",
       "desc": "퇴적·기울이기·융기와 침식·관입을 차례로 일으키고, 어떤 법칙으로 순서를 알 수 있는지 확인해요.",
@@ -2272,6 +2524,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "지층을 뚫고 들어온 화성암(관입암)은 그 지층보다 언제 생겼을까요?\n융기·침식 뒤에 새 지층을 쌓아 부정합을 만들어 보세요.\n기울이기 → 융기·침식 → 퇴적 순서로 경사 부정합을 만들어 보세요.",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "strata-history-inquiry",
+      "title": "[탐구] 지층의 역사 만들기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/strata-history-inquiry.html",
+      "topic": "solid",
+      "sub": "지구의 역사",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "graded-bedding",
@@ -2358,6 +2631,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "lithification-inquiry",
+      "title": "[탐구] 퇴적암이 만들어지는 과정",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/lithification-inquiry.html",
+      "topic": "solid",
+      "sub": "광물과 암석",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "fossil-era-match",
       "title": "화석과 지질 시대",
       "desc": "카드를 하나 누르고, 알맞은 지질 시대 상자를 눌러 보세요.",
@@ -2398,6 +2692,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "해령이나 열점에서 뜨거운 맨틀 물질이 상승할 때 마그마가 생기는 주된 까닭은?\n㉠ 온도 상승으로 마그마를 만들어 보세요.\n㉡ 압력 감소로 마그마를 만들어 보세요.",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "es-magma-generation-inquiry",
+      "title": "[탐구] 마그마의 생성",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/es-magma-generation-inquiry.html",
+      "topic": "solid",
+      "sub": "광물과 암석",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "es-columnar-sheeting-joints",
@@ -2442,6 +2757,27 @@ window.SITE = /*DATA-START*/{
       "updated": "2026-10-27"
     },
     {
+      "id": "es-igneous-rocks-inquiry",
+      "title": "[탐구] 화성암 만들기",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/es-igneous-rocks-inquiry.html",
+      "topic": "solid",
+      "sub": "광물과 암석",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
+    },
+    {
       "id": "es-metamorphism-lab",
       "title": "변성 작용 실험실",
       "desc": "그래프 위의 점을 드래그해 온도·압력을 정하고, 암석이 어떻게 변하는지 관찰해요.",
@@ -2461,6 +2797,27 @@ window.SITE = /*DATA-START*/{
       "inquiry": "셰일이 마그마 바로 옆(온도는 높고 압력은 낮은 곳)에서 변성되면 무엇이 될까요?\n셰일을 편마암까지 변성시켜 보세요.\n석회암을 대리암으로 만들어 보세요.",
       "added": "2026-10-27",
       "updated": "2026-10-27"
+    },
+    {
+      "id": "es-metamorphism-lab-inquiry",
+      "title": "[탐구] 변성 작용 실험실",
+      "desc": "예측하고 실험하며 규칙을 스스로 찾아보는 단계별 탐구 활동이에요.",
+      "file": "sims/solid/es-metamorphism-lab-inquiry.html",
+      "topic": "solid",
+      "sub": "광물과 암석",
+      "links": [
+        {
+          "course": "es",
+          "unit": "u2"
+        }
+      ],
+      "status": "ready",
+      "height": 0,
+      "howto": "위쪽 단계 탭을 **예측**부터 차례대로 진행해요.\n예측을 먼저 골라야 다음 단계에서 조작할 수 있어요.\n탐구하며 찾은 내용은 활동지에 기록해요.",
+      "concept": "",
+      "inquiry": "",
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     },
     {
       "id": "es-rock-cycle",
